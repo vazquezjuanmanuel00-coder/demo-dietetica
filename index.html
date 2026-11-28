@@ -784,7 +784,7 @@ const plata = n => '$' + n.toLocaleString('es-AR');
 const precioDe = p => p.precio || 0;
 const precioTxt = p => p.precio ? plata(p.precio) : 'Consultar';
 const agotado = p => p.stock === 0;
-const foto = p => `<img class="foto" src="${p.foto}" alt="${p.nom}" loading="lazy">`;
+const foto = (p, pronto) => `<img class="foto" src="${p.foto}" alt="${p.nom}" decoding="async"${pronto ? '' : ' loading="lazy"'}>`;
 const el = id => document.getElementById(id);
 
 function visibles(){
@@ -842,7 +842,7 @@ function pintarCatalogo(){
   el('conteo').textContent = lista.length === 1 ? '1 producto' : lista.length + ' productos';
   el('sinDatos').hidden = lista.length > 0;
 
-  cont.innerHTML = lista.map(p => {
+  cont.innerHTML = lista.map((p, i) => {
     const cant = carrito.get(p.id) || 0;
     const tags = [];
     if (agotado(p)) tags.push('<span class="marca-tag agotado">Agotado</span>');
@@ -864,7 +864,7 @@ function pintarCatalogo(){
     return `<article class="tarjeta${cant > 0 ? ' puesto' : ''}${agotado(p) ? ' sin-stock' : ''}">
       <div class="lamina${p.foto ? ' con-foto' : ''}">
         <div class="marcas">${tags.join('')}</div>
-        ${p.foto ? foto(p) : dibujo(p)}
+        ${p.foto ? foto(p, i < 8) : dibujo(p)}
       </div>
       <div class="cuerpo">
         <p class="rubro">${nomRubro(p.cats[0])}</p>
