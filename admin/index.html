@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel de la tienda</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E2A1C">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --tinta:#1E2A1C;--tinta-70:rgba(30,42,28,.72);--tinta-45:rgba(30,42,28,.45);--tinta-15:rgba(30,42,28,.15);
+  --kraft:#E6D9BF;--papel:#F7F1E1;--blanco:#FFFCF4;--brote:#4C7A2E;--brote-osc:#39601F;--sello:#A6402A;
+  --r:10px;
+  --display:"Bahnschrift Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",Arial,sans-serif;
+  --texto:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,"SF Mono",Menlo,monospace;
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--texto);color:var(--tinta);background:var(--kraft);line-height:1.45}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;line-height:1.05}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none !important}
+:focus-visible{outline:2.5px solid var(--brote);outline-offset:2px;border-radius:3px}
+.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+
+/* cabecera */
+.cab{position:sticky;top:0;z-index:20;background:var(--tinta);color:var(--kraft)}
+.cab-in{max-width:900px;margin:0 auto;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cab h1{font-size:21px;color:var(--blanco)}
+.cab .mono{color:rgba(230,217,191,.6)}
+.cab-der{display:flex;align-items:center;gap:8px}
+.lnk{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--kraft);text-decoration:none;padding:7px 9px;border:1px solid rgba(230,217,191,.3);border-radius:7px}
+.solapas{display:flex;max-width:900px;margin:0 auto;padding:0 14px;gap:4px}
+.solapa{flex:1;padding:11px 8px;font-family:var(--display);font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:rgba(230,217,191,.6);border-bottom:3px solid transparent}
+.solapa[aria-selected="true"]{color:var(--blanco);border-color:#9BC77A}
+
+main{max-width:900px;margin:0 auto;padding:14px 14px 110px}
+
+/* login */
+.caja{max-width:400px;margin:40px auto;background:var(--papel);border:1px solid var(--tinta-15);border-radius:var(--r);padding:22px}
+.caja h2{font-size:26px;margin-bottom:4px}
+.caja .baj{font-size:14px;color:var(--tinta-70);margin-bottom:18px}
+.campos{display:grid;gap:12px}
+.campo{display:grid;gap:5px;min-width:0}
+.campo label,.eti{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--tinta-45)}
+.campo input,.campo select,.campo textarea{width:100%;padding:11px 12px;border:1px solid var(--tinta-15);border-radius:8px;background:var(--blanco);font-size:16px}
+.campo small{font-size:12px;color:var(--tinta-45)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:9px;background:var(--brote);color:#fff;font-family:var(--display);font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.btn:hover{background:var(--brote-osc)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.sec{background:transparent;color:var(--tinta-70);border:1px solid var(--tinta-15)}
+.btn.peligro{background:transparent;color:var(--sello);border:1px solid rgba(166,64,42,.4)}
+.linkbtn{color:var(--brote-osc);text-decoration:underline;font-size:14px;padding:4px 0}
+.msj{font-size:13.5px;padding:10px 12px;border-radius:8px;background:rgba(76,122,46,.1);color:var(--brote-osc)}
+.msj.error{background:rgba(166,64,42,.09);color:var(--sello)}
+
+/* barra de herramientas */
+.herr{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+.herr input{width:100%;padding:11px 12px;border:1px solid var(--tinta-15);border-radius:9px;background:var(--blanco);font-size:16px}
+.nuevo{padding:0 16px;border-radius:9px;background:var(--tinta);color:var(--kraft);font-family:var(--display);font-size:16px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--tinta-15);background:var(--papel);font-family:var(--display);font-size:14px;letter-spacing:.03em;text-transform:uppercase;color:var(--tinta-70)}
+.chip[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--kraft)}
+.resumen{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-45);margin:4px 0 10px}
+
+/* lista de productos */
+.lista{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:var(--papel);border:1px solid var(--tinta-15);border-radius:var(--r);padding:9px}
+.item.oculto{opacity:.55}
+.mini{width:64px;height:64px;border-radius:8px;background:#E3D5B7;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--tinta-45);font-family:var(--mono);font-size:9px;text-align:center}
+.mini img{width:100%;height:100%;object-fit:cover}
+.item-cuerpo{min-width:0;display:grid;gap:6px}
+.item-fila{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item-nom{font-weight:600;font-size:15px;line-height:1.25;text-align:left;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-precio{font-family:var(--display);font-size:19px;white-space:nowrap}
+.item-precio.sin{font-size:13px;color:var(--sello);font-family:var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid var(--tinta-15);color:var(--tinta-70)}
+.tag.rojo{background:var(--sello);border-color:var(--sello);color:#fff}
+.tag.gris{background:var(--tinta-15)}
+.stock{display:flex;align-items:center;gap:6px}
+.stock .eti{margin-right:2px}
+.stock button{width:34px;height:34px;border-radius:8px;border:1px solid var(--tinta-15);background:var(--blanco);font-family:var(--display);font-size:20px;line-height:1}
+.stock input{width:58px;height:34px;text-align:center;border:1px solid var(--tinta-15);border-radius:8px;background:var(--blanco);font-family:var(--mono);font-size:15px}
+.editar{margin-left:auto;padding:8px 12px;border-radius:8px;border:1px solid var(--tinta-15);font-family:var(--display);font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-70);background:var(--blanco)}
+
+/* hoja de edición */
+.velo{position:fixed;inset:0;z-index:40;background:rgba(30,42,28,.55)}
+.hoja{position:fixed;z-index:50;left:0;right:0;bottom:0;max-height:94vh;overflow-y:auto;background:var(--papel);border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media (min-width:720px){.hoja{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:620px;border-radius:14px;max-height:90vh}}
+.hoja-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hoja-cab h2{font-size:24px}
+.cerrar{font-size:28px;line-height:1;padding:4px 8px;color:var(--tinta-70)}
+.foto-edit{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;margin-bottom:14px}
+.foto-prev{width:120px;height:120px;border-radius:10px;background:#E3D5B7;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--tinta-45);font-family:var(--mono);font-size:10px;text-align:center;padding:6px}
+.foto-prev img{width:100%;height:100%;object-fit:cover}
+.foto-btns{display:grid;gap:8px}
+.foto-btns label{display:flex;align-items:center;justify-content:center;padding:11px;border-radius:9px;background:var(--tinta);color:var(--kraft);font-family:var(--display);font-size:15px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.foto-btns input{position:absolute;width:1px;height:1px;opacity:0}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--tinta-15);border-radius:99px;background:var(--blanco);font-size:14px;cursor:pointer}
+.checks input{accent-color:var(--brote)}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--tinta-15);border-radius:9px;background:var(--blanco)}
+.interruptor input{width:22px;height:22px;accent-color:var(--brote)}
+.acciones{display:grid;gap:8px;margin-top:18px}
+
+.seccion{background:var(--papel);border:1px solid var(--tinta-15);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.seccion h2{font-size:22px;margin-bottom:4px}
+.seccion .baj{font-size:13.5px;color:var(--tinta-70);margin-bottom:14px}
+.rubro-fila{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.rubro-fila input{width:100%;padding:10px 12px;border:1px solid var(--tinta-15);border-radius:8px;background:var(--blanco);font-size:16px}
+.rubro-fila button{padding:10px 12px;color:var(--sello);font-size:14px}
+
+.aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--tinta);color:var(--kraft);padding:11px 16px;border-radius:9px;font-size:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);max-width:90vw}
+.aviso.error{background:var(--sello);color:#fff}
+.vacio{text-align:center;padding:40px 10px;color:var(--tinta-70)}
+</style>
+</head>
+<body>
+
+<header class="cab">
+  <div class="cab-in">
+    <div>
+      <h1 id="nomTienda">Panel de la tienda</h1>
+      <p class="mono" id="quien"></p>
+    </div>
+    <div class="cab-der">
+      <a class="lnk" href="/" target="_blank" rel="noopener">Ver tienda</a>
+      <button class="lnk" id="salir" hidden>Salir</button>
+    </div>
+  </div>
+  <nav class="solapas" id="solapas" hidden>
+    <button class="solapa" data-solapa="productos" aria-selected="true">Productos</button>
+    <button class="solapa" data-solapa="local" aria-selected="false">Datos del local</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ingreso -->
+  <section id="vistaIngreso" hidden>
+    <form class="caja" id="formIngreso">
+      <h2 id="ingTitulo">Entrar al panel</h2>
+      <p class="baj" id="ingBaj">Con tu mail y tu contraseña.</p>
+      <div class="campos">
+        <div class="campo"><label for="ingMail">Mail</label><input id="ingMail" type="email" autocomplete="email" required></div>
+        <div class="campo" id="campoClave"><label for="ingClave">Contraseña</label><input id="ingClave" type="password" autocomplete="current-password" minlength="6" required></div>
+        <p class="msj" id="ingMsj" hidden></p>
+        <button class="btn" id="ingBtn">Entrar</button>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <button type="button" class="linkbtn" id="modoCrear">Es mi primera vez: crear contraseña</button>
+          <button type="button" class="linkbtn" id="modoOlvido">Me olvidé la contraseña</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- nueva contraseña (al volver del mail) -->
+  <section id="vistaNuevaClave" hidden>
+    <form class="caja" id="formNuevaClave">
+      <h2>Nueva contraseña</h2>
+      <p class="baj">Elegí una contraseña de al menos 6 caracteres.</p>
+      <div class="campos">
+        <div class="campo"><label for="nuevaClave">Contraseña nueva</label><input id="nuevaClave" type="password" autocomplete="new-password" minlength="6" required></div>
+        <p class="msj" id="nuevaMsj" hidden></p>
+        <button class="btn">Guardar contraseña</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- sin permiso -->
+  <section id="vistaSinPermiso" hidden>
+    <div class="caja">
+      <h2>Esta cuenta no tiene permiso</h2>
+      <p class="baj" style="margin-top:8px">Entraste con <b id="mailSinPermiso"></b>, pero ese mail no está habilitado para editar la tienda. Pedile al administrador que lo habilite.</p>
+      <button class="btn sec" id="salir2">Salir</button>
+    </div>
+  </section>
+
+  <!-- productos -->
+  <section id="vistaProductos" hidden>
+    <div class="herr">
+      <input id="buscar" type="search" placeholder="Buscar producto…" autocomplete="off">
+      <button class="nuevo" id="nuevoProd">+ Nuevo</button>
+    </div>
+    <div class="filtros" id="filtros"></div>
+    <p class="resumen" id="resumen"></p>
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <!-- datos del local -->
+  <section id="vistaLocal" hidden>
+    <form class="seccion" id="formLocal">
+      <h2>Datos del local</h2>
+      <p class="baj">Lo que se ve en la página y en el mensaje de WhatsApp.</p>
+      <div class="campos">
+        <div class="campo"><label for="cTienda">Nombre de la tienda</label><input id="cTienda" name="tienda" required></div>
+        <div class="campo"><label for="cWhatsapp">WhatsApp que recibe los pedidos</label><input id="cWhatsapp" name="whatsapp" inputmode="tel" required><small>Con código de país y área, sin 0 ni 15. Ej: 5492226687555</small></div>
+        <div class="campo"><label for="cAlias">Alias para transferencias</label><input id="cAlias" name="alias"></div>
+        <div class="dos">
+          <div class="campo"><label for="cEnvio">Costo de envío ($)</label><input id="cEnvio" name="envio" inputmode="numeric"></div>
+          <div class="campo"><label for="cGratis">Envío gratis desde ($)</label><input id="cGratis" name="envio_gratis" inputmode="numeric"><small>Vacío = nunca gratis</small></div>
+        </div>
+        <div class="campo"><label for="cDireccion">Dirección del local</label><input id="cDireccion" name="direccion"></div>
+        <div class="campo"><label for="cHorario">Horario</label><input id="cHorario" name="horario"></div>
+        <button class="btn">Guardar datos</button>
+      </div>
+    </form>
+
+    <div class="seccion">
+      <h2>Categorías</h2>
+      <p class="baj">Los botones de arriba del catálogo. Cambiá el nombre y tocá fuera para guardar.</p>
+      <div class="campos" id="listaRubros"></div>
+      <form class="rubro-fila" id="formRubro" style="margin-top:12px">
+        <input id="nuevoRubro" placeholder="Nueva categoría…" required>
+        <button class="nuevo" style="color:var(--kraft);padding:10px 14px">Agregar</button>
+      </form>
+    </div>
+  </section>
+
+  <p class="vacio" id="cargando">Cargando…</p>
+</main>
+
+<!-- hoja de producto -->
+<div class="velo" id="velo" hidden></div>
+<form class="hoja" id="hoja" hidden>
+  <div class="hoja-cab">
+    <h2 id="hojaTitulo">Producto</h2>
+    <button type="button" class="cerrar" id="hojaCerrar" aria-label="Cerrar">×</button>
+  </div>
+
+  <div class="foto-edit">
+    <div class="foto-prev" id="fotoPrev">Sin foto</div>
+    <div class="foto-btns">
+      <label>Sacar o elegir foto<input type="file" id="fotoArchivo" accept="image/*"></label>
+      <button type="button" class="btn sec" id="fotoQuitar" style="padding:10px;font-size:14px">Quitar foto</button>
+    </div>
+  </div>
+
+  <div class="campos">
+    <div class="campo"><label for="pNombre">Nombre</label><input id="pNombre" required></div>
+    <div class="campo"><label for="pDetalle">Detalle (opcional)</label><input id="pDetalle" placeholder="Ej: Origen Salta, sin sal"></div>
+    <div class="dos">
+      <div class="campo"><label for="pPeso">Presentación</label><input id="pPeso" placeholder="Ej: 500 g, 1 kg"></div>
+      <div class="campo"><label for="pStock">Stock</label><input id="pStock" inputmode="numeric" placeholder="Sin controlar"><small>Vacío = no se controla</small></div>
+    </div>
+    <div class="dos">
+      <div class="campo"><label for="pPrecio">Precio ($)</label><input id="pPrecio" inputmode="numeric" placeholder="Consultar"></div>
+      <div class="campo"><label for="pAntes">Precio antes ($)</label><input id="pAntes" inputmode="numeric" placeholder="Solo si está en oferta"></div>
+    </div>
+    <div class="campo"><span class="eti">Categorías</span><div class="checks" id="pRubros"></div></div>
+    <label class="interruptor"><span>Mostrar en la tienda</span><input type="checkbox" id="pActivo"></label>
+  </div>
+
+  <div class="acciones">
+    <button class="btn" id="hojaGuardar">Guardar</button>
+    <button type="button" class="btn peligro" id="hojaBorrar">Borrar producto</button>
+  </div>
+</form>
+
+<div class="aviso" id="aviso" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://zaghzmjezcxjgkyhofvu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Dyr2chm6y7s96dsXVsSeg_NiUQ2-oV';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const el = id => document.getElementById(id);
+const plata = n => '$' + Number(n).toLocaleString('es-AR');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const numero = v => { const n = String(v ?? '').replace(/[^\d]/g, ''); return n === '' ? null : Number(n); };
+
+let productos = [], rubros = [], filtro = 'todos', texto = '', editando = null, fotoNueva = null, fotoQuitada = false;
+let modo = 'entrar';
+
+/* ---------- avisos ---------- */
+let tAviso;
+function avisar(msg, error){
+  const a = el('aviso');
+  a.textContent = msg; a.classList.toggle('error', !!error); a.hidden = false;
+  clearTimeout(tAviso); tAviso = setTimeout(() => a.hidden = true, error ? 5000 : 2200);
+}
+
+/* ---------- vistas ---------- */
+function mostrar(vista){
+  ['vistaIngreso','vistaNuevaClave','vistaSinPermiso','vistaProductos','vistaLocal'].forEach(v => el(v).hidden = v !== vista);
+  el('cargando').hidden = true;
+  const adentro = vista === 'vistaProductos' || vista === 'vistaLocal';
+  el('solapas').hidden = !adentro;
+  el('salir').hidden = !(adentro || vista === 'vistaSinPermiso');
+  document.querySelectorAll('.solapa').forEach(b => b.setAttribute('aria-selected', String(
+    (b.dataset.solapa === 'productos' && vista === 'vistaProductos') || (b.dataset.solapa === 'local' && vista === 'vistaLocal'))));
+}
+
+/* ---------- ingreso ---------- */
+function ponerModo(m){
+  modo = m;
+  const t = {
+    entrar:  ['Entrar al panel', 'Con tu mail y tu contraseña.', 'Entrar'],
+    crear:   ['Crear tu contraseña', 'Usá el mail que está habilitado para la tienda. Te llega un mail para confirmarlo.', 'Crear cuenta'],
+    olvido:  ['Recuperar contraseña', 'Te mandamos un mail con un enlace para elegir una nueva.', 'Mandar mail']
+  }[m];
+  el('ingTitulo').textContent = t[0]; el('ingBaj').textContent = t[1]; el('ingBtn').textContent = t[2];
+  el('campoClave').hidden = m === 'olvido';
+  el('ingClave').required = m !== 'olvido';
+  el('ingClave').autocomplete = m === 'crear' ? 'new-password' : 'current-password';
+  el('modoCrear').textContent = m === 'entrar' ? 'Es mi primera vez: crear contraseña' : 'Ya tengo contraseña: entrar';
+  el('modoOlvido').hidden = m === 'olvido';
+  el('ingMsj').hidden = true;
+}
+el('modoCrear').onclick = () => ponerModo(modo === 'entrar' ? 'crear' : 'entrar');
+el('modoOlvido').onclick = () => ponerModo('olvido');
+
+function msjIngreso(txt, error){ const m = el('ingMsj'); m.textContent = txt; m.classList.toggle('error', !!error); m.hidden = false; }
+
+function traducir(err){
+  const m = (err && err.message || '').toLowerCase();
+  if (m.includes('invalid login')) return 'Mail o contraseña incorrectos.';
+  if (m.includes('email not confirmed')) return 'Todavía no confirmaste el mail. Buscá el correo de confirmación (fijate en spam).';
+  if (m.includes('already registered')) return 'Ese mail ya tiene cuenta. Entrá con tu contraseña o recuperala.';
+  if (m.includes('password')) return 'La contraseña tiene que tener al menos 6 caracteres.';
+  if (m.includes('rate limit') || m.includes('security purposes')) return 'Demasiados intentos seguidos. Esperá unos minutos y probá de nuevo.';
+  return 'No se pudo: ' + (err && err.message || 'error desconocido');
+}
+
+el('formIngreso').onsubmit = async e => {
+  e.preventDefault();
+  const email = el('ingMail').value.trim(), password = el('ingClave').value;
+  const btn = el('ingBtn'); btn.disabled = true;
+  const volver = location.origin + location.pathname;
+  try {
+    if (modo === 'entrar'){
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    } else if (modo === 'crear'){
+      const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: volver } });
+      if (error) throw error;
+      if (!data.session) msjIngreso('Listo. Te mandamos un mail para confirmar la cuenta. Abrilo y después entrá desde acá.');
+    } else {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: volver });
+      if (error) throw error;
+      msjIngreso('Te mandamos un mail con el enlace para elegir una contraseña nueva.');
+    }
+  } catch (err) { msjIngreso(traducir(err), true); }
+  btn.disabled = false;
+};
+
+el('formNuevaClave').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: el('nuevaClave').value });
+  const m = el('nuevaMsj');
+  if (error){ m.textContent = traducir(error); m.classList.add('error'); m.hidden = false; return; }
+  history.replaceState(null, '', location.pathname);
+  avisar('Contraseña guardada');
+  entrar();
+};
+
+el('salir').onclick = el('salir2').onclick = async () => { await sb.auth.signOut(); };
+
+let recuperando = /type=recovery/.test(location.hash);
+if (recuperando) mostrar('vistaNuevaClave');
+sb.auth.onAuthStateChange((evento, sesion) => {
+  if (evento === 'PASSWORD_RECOVERY'){ recuperando = true; mostrar('vistaNuevaClave'); return; }
+  if (recuperando) return;
+  if (evento === 'SIGNED_OUT' || !sesion){ el('quien').textContent = ''; ponerModo('entrar'); mostrar('vistaIngreso'); return; }
+  if (evento === 'SIGNED_IN' || evento === 'INITIAL_SESSION') setTimeout(entrar, 0);
+});
+
+let entrando = false;
+async function entrar(){
+  if (entrando) return; entrando = true;
+  try {
+    const { data:{ user } } = await sb.auth.getUser();
+    if (!user){ mostrar('vistaIngreso'); return; }
+    el('quien').textContent = user.email;
+    const { data:ok, error } = await sb.rpc('es_admin');
+    if (error) throw error;
+    if (!ok){ el('mailSinPermiso').textContent = user.email; mostrar('vistaSinPermiso'); return; }
+    await Promise.all([cargarProductos(), cargarRubros(), cargarLocal()]);
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    mostrar('vistaProductos');
+  } catch (err) {
+    avisar('No se pudo cargar: ' + err.message, true);
+  } finally { entrando = false; }
+}
+
+/* ---------- solapas ---------- */
+el('solapas').onclick = e => {
+  const b = e.target.closest('[data-solapa]'); if (!b) return;
+  mostrar(b.dataset.solapa === 'local' ? 'vistaLocal' : 'vistaProductos');
+};
+
+/* ---------- productos ---------- */
+async function cargarProductos(){
+  const { data, error } = await sb.from('productos').select('*').order('orden').order('id');
+  if (error) throw error;
+  productos = data;
+  pintarLista();
+}
+async function cargarRubros(){
+  const { data, error } = await sb.from('rubros').select('*').order('orden');
+  if (error) throw error;
+  rubros = data;
+  pintarFiltros(); pintarRubros();
+}
+
+function pintarFiltros(){
+  const ops = [{id:'todos', nombre:'Todos'}, {id:'sinprecio', nombre:'Sin precio'}, {id:'sinstock', nombre:'Sin stock'}, {id:'ocultos', nombre:'Ocultos'}].concat(rubros);
+  el('filtros').innerHTML = ops.map(r => `<button class="chip" data-filtro="${esc(r.id)}" aria-pressed="${r.id === filtro}">${esc(r.nombre)}</button>`).join('');
+}
+el('filtros').onclick = e => {
+  const b = e.target.closest('[data-filtro]'); if (!b) return;
+  filtro = b.dataset.filtro; pintarFiltros(); pintarLista();
+};
+el('buscar').oninput = e => { texto = e.target.value.trim().toLowerCase(); pintarLista(); };
+
+function visibles(){
+  return productos.filter(p => {
+    if (texto && !(p.nombre + ' ' + (p.detalle || '')).toLowerCase().includes(texto)) return false;
+    if (filtro === 'todos') return true;
+    if (filtro === 'sinprecio') return !p.precio;
+    if (filtro === 'sinstock') return p.stock === 0;
+    if (filtro === 'ocultos') return !p.activo;
+    return (p.rubros || []).includes(filtro);
+  });
+}
+
+function pintarLista(){
+  const lista = visibles();
+  const sinPrecio = productos.filter(p => !p.precio && p.activo).length;
+  el('resumen').textContent = `${lista.length} de ${productos.length} productos` + (sinPrecio ? ` · ${sinPrecio} sin precio` : '');
+  if (!lista.length){ el('lista').innerHTML = '<p class="vacio">No hay productos con ese filtro.</p>'; return; }
+  el('lista').innerHTML = lista.map(p => {
+    const tags = [];
+    if (!p.activo) tags.push('<span class="tag gris">Oculto</span>');
+    if (p.stock === 0) tags.push('<span class="tag rojo">Agotado</span>');
+    if (p.precio_antes) tags.push('<span class="tag">Oferta</span>');
+    (p.rubros || []).forEach(r => { const x = rubros.find(y => y.id === r); if (x) tags.push(`<span class="tag">${esc(x.nombre)}</span>`); });
+    return `<div class="item${p.activo ? '' : ' oculto'}" data-id="${p.id}">
+      <button class="mini" data-editar="${p.id}" aria-label="Editar ${esc(p.nombre)}">${p.foto_url ? `<img src="${esc(p.foto_url)}" alt="" loading="lazy">` : 'Sin foto'}</button>
+      <div class="item-cuerpo">
+        <div class="item-fila">
+          <button class="item-nom" data-editar="${p.id}">${esc(p.nombre)}${p.peso ? ` <span style="font-weight:400;color:var(--tinta-45)">· ${esc(p.peso)}</span>` : ''}</button>
+          <span class="item-precio${p.precio ? '' : ' sin'}">${p.precio ? plata(p.precio) : 'Sin precio'}</span>
+        </div>
+        <div class="tags">${tags.join('')}</div>
+        <div class="stock">
+          <span class="eti">Stock</span>
+          <button data-stock="-1" aria-label="Uno menos">−</button>
+          <input data-stockval value="${p.stock ?? ''}" inputmode="numeric" placeholder="—" aria-label="Stock de ${esc(p.nombre)}">
+          <button data-stock="1" aria-label="Uno más">+</button>
+          <button class="editar" data-editar="${p.id}">Editar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function guardarStock(id, valor){
+  const p = productos.find(x => x.id === id);
+  const antes = p.stock;
+  p.stock = valor;
+  pintarLista();
+  const { error } = await sb.from('productos').update({ stock: valor }).eq('id', id);
+  if (error){ p.stock = antes; pintarLista(); return avisar('No se guardó el stock: ' + error.message, true); }
+  avisar(valor === null ? 'Stock sin controlar' : valor === 0 ? `${p.nombre}: agotado` : `${p.nombre}: stock ${valor}`);
+}
+
+el('lista').onclick = e => {
+  const ed = e.target.closest('[data-editar]');
+  if (ed) return abrirHoja(Number(ed.dataset.editar));
+  const st = e.target.closest('[data-stock]');
+  if (st){
+    const id = Number(st.closest('.item').dataset.id);
+    const p = productos.find(x => x.id === id);
+    const nuevo = Math.max(0, (p.stock ?? 0) + Number(st.dataset.stock));
+    guardarStock(id, nuevo);
+  }
+};
+el('lista').addEventListener('change', e => {
+  if (!e.target.matches('[data-stockval]')) return;
+  guardarStock(Number(e.target.closest('.item').dataset.id), numero(e.target.value));
+});
+
+/* ---------- hoja de edición ---------- */
+function pintarChecks(sel){
+  el('pRubros').innerHTML = rubros.map(r => `<label><input type="checkbox" value="${esc(r.id)}" ${sel.includes(r.id) ? 'checked' : ''}>${esc(r.nombre)}</label>`).join('');
+}
+function verFoto(url){
+  el('fotoPrev').innerHTML = url ? `<img src="${esc(url)}" alt="">` : 'Sin foto';
+  el('fotoQuitar').hidden = !url;
+}
+
+function abrirHoja(id){
+  editando = id ? productos.find(p => p.id === id) : null;
+  fotoNueva = null; fotoQuitada = false;
+  const p = editando || { nombre:'', detalle:'', peso:'', precio:null, precio_antes:null, stock:null, activo:true, rubros: filtro && rubros.some(r => r.id === filtro) ? [filtro] : [], foto_url:null };
+  el('hojaTitulo').textContent = editando ? 'Editar producto' : 'Nuevo producto';
+  el('pNombre').value = p.nombre; el('pDetalle').value = p.detalle || ''; el('pPeso').value = p.peso || '';
+  el('pPrecio').value = p.precio ?? ''; el('pAntes').value = p.precio_antes ?? ''; el('pStock').value = p.stock ?? '';
+  el('pActivo').checked = p.activo;
+  pintarChecks(p.rubros || []);
+  verFoto(p.foto_url);
+  el('hojaBorrar').hidden = !editando;
+  el('fotoArchivo').value = '';
+  el('hoja').hidden = el('velo').hidden = false;
+  document.body.style.overflow = 'hidden';
+  el('hoja').scrollTop = 0;
+  if (!editando) el('pNombre').focus();
+}
+function cerrarHoja(){
+  el('hoja').hidden = el('velo').hidden = true;
+  document.body.style.overflow = '';
+  if (fotoNueva && fotoNueva.url) URL.revokeObjectURL(fotoNueva.url);
+  fotoNueva = null;
+}
+el('nuevoProd').onclick = () => abrirHoja(null);
+el('hojaCerrar').onclick = el('velo').onclick = cerrarHoja;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el('hoja').hidden) cerrarHoja(); });
+
+/* achica la foto a 1000 px y la pasa a JPG para que la tienda cargue rápido */
+async function achicar(archivo){
+  let img;
+  try { img = await createImageBitmap(archivo, { imageOrientation:'from-image' }); }
+  catch {
+    img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = URL.createObjectURL(archivo); });
+  }
+  const lado = 1000, esc_ = Math.min(1, lado / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * esc_); c.height = Math.round(img.height * esc_);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.82));
+}
+
+el('fotoArchivo').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  el('fotoPrev').textContent = 'Preparando…';
+  try {
+    const blob = await achicar(f);
+    if (fotoNueva && fotoNueva.url) URL.revokeObjectURL(fotoNueva.url);
+    fotoNueva = { blob, url: URL.createObjectURL(blob) };
+    fotoQuitada = false;
+    verFoto(fotoNueva.url);
+  } catch {
+    verFoto(editando && editando.foto_url);
+    avisar('No se pudo leer esa foto. Probá con otra (JPG o PNG).', true);
+  }
+};
+el('fotoQuitar').onclick = () => { fotoNueva = null; fotoQuitada = true; verFoto(null); };
+
+el('hoja').onsubmit = async e => {
+  e.preventDefault();
+  const btn = el('hojaGuardar'); btn.disabled = true; btn.textContent = 'Guardando…';
+  try {
+    const datos = {
+      nombre: el('pNombre').value.trim(),
+      detalle: el('pDetalle').value.trim() || null,
+      peso: el('pPeso').value.trim() || null,
+      precio: numero(el('pPrecio').value),
+      precio_antes: numero(el('pAntes').value),
+      stock: numero(el('pStock').value),
+      activo: el('pActivo').checked,
+      rubros: [...el('pRubros').querySelectorAll('input:checked')].map(i => i.value)
+    };
+    if (!datos.nombre) throw new Error('Falta el nombre');
+    if (datos.precio_antes && datos.precio && datos.precio_antes <= datos.precio) datos.precio_antes = null;
+
+    if (fotoNueva){
+      const ruta = `productos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await sb.storage.from('fotos').upload(ruta, fotoNueva.blob, { contentType:'image/jpeg' });
+      if (error) throw new Error('No se pudo subir la foto: ' + error.message);
+      datos.foto_url = sb.storage.from('fotos').getPublicUrl(ruta).data.publicUrl;
+    } else if (fotoQuitada) datos.foto_url = null;
+
+    if (editando){
+      const { data, error } = await sb.from('productos').update(datos).eq('id', editando.id).select().single();
+      if (error) throw error;
+      Object.assign(editando, data);
+    } else {
+      datos.orden = productos.reduce((m, p) => Math.max(m, p.orden || 0), 0) + 1;
+      const { data, error } = await sb.from('productos').insert(datos).select().single();
+      if (error) throw error;
+      productos.push(data);
+    }
+    pintarLista();
+    cerrarHoja();
+    avisar('Guardado. Ya se ve en la tienda.');
+  } catch (err) { avisar(err.message || 'No se pudo guardar', true); }
+  btn.disabled = false; btn.textContent = 'Guardar';
+};
+
+el('hojaBorrar').onclick = async () => {
+  if (!editando) return;
+  if (!confirm(`¿Borrar "${editando.nombre}"? No se puede deshacer.\n\nSi solo querés que no se vea, mejor destildá "Mostrar en la tienda".`)) return;
+  const { error } = await sb.from('productos').delete().eq('id', editando.id);
+  if (error) return avisar('No se pudo borrar: ' + error.message, true);
+  productos = productos.filter(p => p.id !== editando.id);
+  pintarLista(); cerrarHoja(); avisar('Producto borrado');
+};
+
+/* ---------- datos del local ---------- */
+const CAMPOS_LOCAL = { tienda:'cTienda', whatsapp:'cWhatsapp', alias:'cAlias', envio:'cEnvio', envio_gratis:'cGratis', direccion:'cDireccion', horario:'cHorario' };
+async function cargarLocal(){
+  const { data, error } = await sb.from('config').select('*').eq('id', 1).single();
+  if (error) throw error;
+  Object.entries(CAMPOS_LOCAL).forEach(([k, id]) => el(id).value = data[k] ?? '');
+  el('nomTienda').textContent = data.tienda || 'Panel de la tienda';
+}
+el('formLocal').onsubmit = async e => {
+  e.preventDefault();
+  const d = {
+    tienda: el('cTienda').value.trim(),
+    whatsapp: el('cWhatsapp').value.replace(/\D/g, ''),
+    alias: el('cAlias').value.trim() || null,
+    envio: numero(el('cEnvio').value) ?? 0,
+    envio_gratis: numero(el('cGratis').value),
+    direccion: el('cDireccion').value.trim() || null,
+    horario: el('cHorario').value.trim() || null
+  };
+  if (d.whatsapp.length < 10) return avisar('Revisá el WhatsApp: tiene que tener código de país y área (ej: 5492226687555)', true);
+  const { error } = await sb.from('config').update(d).eq('id', 1);
+  if (error) return avisar('No se guardó: ' + error.message, true);
+  el('nomTienda').textContent = d.tienda;
+  avisar('Datos guardados');
+};
+
+/* ---------- categorías ---------- */
+function pintarRubros(){
+  el('listaRubros').innerHTML = rubros.map(r => {
+    const usados = productos.filter(p => (p.rubros || []).includes(r.id)).length;
+    return `<div class="rubro-fila">
+      <input value="${esc(r.nombre)}" data-rubro="${esc(r.id)}" aria-label="Nombre de la categoría">
+      <button type="button" data-borrar-rubro="${esc(r.id)}" ${usados ? `title="Tiene ${usados} productos"` : ''}>Borrar</button>
+    </div>`;
+  }).join('');
+}
+el('listaRubros').addEventListener('change', async e => {
+  if (!e.target.matches('[data-rubro]')) return;
+  const nombre = e.target.value.trim(); if (!nombre) return;
+  const { error } = await sb.from('rubros').update({ nombre }).eq('id', e.target.dataset.rubro);
+  if (error) return avisar('No se guardó: ' + error.message, true);
+  rubros.find(r => r.id === e.target.dataset.rubro).nombre = nombre;
+  pintarFiltros(); pintarLista(); avisar('Categoría renombrada');
+});
+el('listaRubros').addEventListener('click', async e => {
+  const b = e.target.closest('[data-borrar-rubro]'); if (!b) return;
+  const id = b.dataset.borrarRubro;
+  const usados = productos.filter(p => (p.rubros || []).includes(id)).length;
+  if (usados) return avisar(`No se puede borrar: tiene ${usados} productos. Pasalos a otra categoría primero.`, true);
+  if (!confirm('¿Borrar esta categoría?')) return;
+  const { error } = await sb.from('rubros').delete().eq('id', id);
+  if (error) return avisar('No se pudo borrar: ' + error.message, true);
+  rubros = rubros.filter(r => r.id !== id);
+  pintarRubros(); pintarFiltros(); avisar('Categoría borrada');
+});
+el('formRubro').onsubmit = async e => {
+  e.preventDefault();
+  const nombre = el('nuevoRubro').value.trim(); if (!nombre) return;
+  const id = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('cat-' + Date.now());
+  if (rubros.some(r => r.id === id)) return avisar('Ya existe una categoría con ese nombre', true);
+  const orden = rubros.reduce((m, r) => Math.max(m, r.orden), 0) + 1;
+  const { data, error } = await sb.from('rubros').insert({ id, nombre, orden }).select().single();
+  if (error) return avisar('No se pudo agregar: ' + error.message, true);
+  rubros.push(data); el('nuevoRubro').value = '';
+  pintarRubros(); pintarFiltros(); avisar('Categoría agregada');
+};
+</script>
+</body>
+</html>

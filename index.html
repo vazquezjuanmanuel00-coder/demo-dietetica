@@ -189,6 +189,16 @@ a{color:inherit}
 .paso button:hover{background:rgba(76,122,46,.1)}
 .paso .cant{text-align:center;font-family:var(--mono);font-size:13px}
 
+.lamina.con-foto{padding:0;aspect-ratio:1/1;overflow:hidden;background:#E3D5B7}
+.lamina.con-foto .foto{width:100%;height:100%;object-fit:cover;max-width:none}
+.lamina.con-foto::after{display:none}
+.renglon-lam.con-foto{padding:0;overflow:hidden}
+.renglon-lam .foto{width:46px;height:46px;object-fit:cover;max-width:none}
+.marca-tag.agotado{background:var(--tinta);border-color:var(--tinta);color:var(--kraft)}
+.tarjeta.sin-stock .lamina{filter:grayscale(.7);opacity:.75}
+.agregar[disabled]{background:var(--tinta-15);color:var(--tinta-45);cursor:not-allowed}
+.ticket-precio.consultar{font-size:15px;letter-spacing:.03em;text-transform:uppercase;color:var(--tinta-70)}
+.cargando{text-align:center;padding:44px 12px;color:var(--tinta-45);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 .sin-datos{text-align:center;padding:44px 12px;color:var(--tinta-70)}
 .sin-datos b{display:block;font-family:var(--display);font-size:22px;margin-bottom:5px;color:var(--tinta)}
 
@@ -446,9 +456,9 @@ a{color:inherit}
 
 <div class="aviso">
   <div class="aviso-in">
-    <span>Envío gratis en Cañuelas desde $35.000</span>
+    <span data-cfg="avisoEnvio">Envío gratis en Cañuelas desde $35.000</span>
     <span class="aviso-pt"></span>
-    <span class="aviso-horario">Lun a sáb de 9 a 20 h</span>
+    <span class="aviso-horario" data-cfg="horario">Lun a sáb de 9 a 20 h</span>
   </div>
 </div>
 
@@ -493,7 +503,7 @@ a{color:inherit}
         <div class="promesas">
           <span class="promesa">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
-            Envío gratis desde $35.000
+            <span data-cfg="promesaEnvio">Envío gratis desde $35.000</span>
           </span>
           <span class="promesa">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
@@ -531,15 +541,15 @@ a{color:inherit}
 <footer class="pie">
   <div class="envoltorio pie-in">
     <div>
-      <p class="pie-marca">DIETETICSJU</p>
+      <p class="pie-marca" data-cfg="tienda">DIETETICSJU</p>
       <p style="margin-top:9px">Dietética y almacén natural. Frutos secos, suplementos y productos sin TACC fraccionados en el día.</p>
     </div>
     <div>
       <h3>Dónde estamos</h3>
       <ul>
-        <li>Leandro N. Alem 1064, Cañuelas</li>
-        <li>Lunes a sábado de 9 a 20 h</li>
-        <li>WhatsApp 2226 68-7555</li>
+        <li data-cfg="direccion">Leandro N. Alem 1064, Cañuelas</li>
+        <li data-cfg="horario">Lunes a sábado de 9 a 20 h</li>
+        <li data-cfg="whatsappTxt">WhatsApp 2226 68-7555</li>
       </ul>
     </div>
     <div>
@@ -551,8 +561,8 @@ a{color:inherit}
       </ul>
       <div class="alias">
         <span class="alias-eti">Alias para transferencias</span>
-        <button class="alias-btn" data-copiar="juli.dieteticsju">
-          <span class="alias-txt">juli.dieteticsju</span>
+        <button class="alias-btn" data-copiar="juli.dieteticsju" id="aliasPie">
+          <span class="alias-txt" data-cfg="alias">juli.dieteticsju</span>
           <span class="alias-accion">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>
@@ -631,13 +641,15 @@ a{color:inherit}
 /* ============================================================
    Datos de la demo — cambiá acá el número y el nombre
    ============================================================ */
-const WHATSAPP = '5492226687555';        // número al que llega el pedido
-const TIENDA   = 'DIETETICSJU';
-const ALIAS    = 'juli.dieteticsju';     // alias para transferencias
-const ENVIO           = 3900;
-const ENVIO_GRATIS    = 35000;
+let WHATSAPP = '5492226687555';        // número al que llega el pedido
+let TIENDA   = 'DIETETICSJU';
+let ALIAS    = 'juli.dieteticsju';     // alias para transferencias
+let ENVIO           = 3900;
+let ENVIO_GRATIS    = 35000;
+let DIRECCION = 'Leandro N. Alem 1064, Cañuelas';
+let HORARIO = 'Lunes a sábado de 9 a 20 h';
 
-const RUBROS = [
+let RUBROS = [
   {id:'todo',        nom:'Todo el catálogo'},
   {id:'almacen',     nom:'Almacén natural'},
   {id:'frutos',      nom:'Frutos secos'},
@@ -647,13 +659,13 @@ const RUBROS = [
   {id:'infusiones',  nom:'Infusiones'}
 ];
 
-const TONO = {
+let TONO = {
   almacen:'#C08214', frutos:'#A6552A', sintacc:'#7A9E45',
   suplementos:'#3E6B7A', infusiones:'#4C7A2E',
   congelados:'#6B93B8'
 };
 
-const PRODUCTOS = [
+let PRODUCTOS = [
   {id:1,  nom:'Miel pura de abeja',            det:'Cosecha de Entre Ríos',        peso:'500 g',        precio:8600,  forma:'frasco',   cats:['almacen']},
   {id:2,  nom:'Aceite de coco virgen',         det:'Primera prensada en frío',     peso:'500 ml',       precio:12400, forma:'frasco',   cats:['almacen']},
   {id:3,  nom:'Pasta de maní integral',        det:'Sin azúcar ni aceites',        peso:'380 g',        precio:9800,  forma:'frasco',   cats:['almacen','sintacc']},
@@ -703,6 +715,7 @@ const PRODUCTOS = [
    sin internet (nada de fotos externas que se rompan)
    ============================================================ */
 function tonoDe(p){ return TONO[p.cats[0]] || '#C08214'; }
+const nomRubro = id => (RUBROS.find(r => r.id === id) || {nom:''}).nom;
 
 const FORMAS = {
   frasco: c => `
@@ -755,7 +768,7 @@ const FORMAS = {
 function dibujo(p){
   return `<svg viewBox="0 0 84 112" role="img" aria-label="${p.nom}">
     <ellipse cx="42" cy="105" rx="27" ry="3.4" fill="#1E2A1C" opacity=".16"/>
-    ${FORMAS[p.forma](tonoDe(p))}
+    ${(FORMAS[p.forma] || FORMAS.bolsa)(tonoDe(p))}
   </svg>`;
 }
 
@@ -768,20 +781,24 @@ let busqueda = '';
 let entrega = 'envio';
 
 const plata = n => '$' + n.toLocaleString('es-AR');
+const precioDe = p => p.precio || 0;
+const precioTxt = p => p.precio ? plata(p.precio) : 'Consultar';
+const agotado = p => p.stock === 0;
+const foto = p => `<img class="foto" src="${p.foto}" alt="${p.nom}" loading="lazy">`;
 const el = id => document.getElementById(id);
 
 function visibles(){
   const t = busqueda.trim().toLowerCase();
   return PRODUCTOS.filter(p => {
     const enRubro = rubro === 'todo' || p.cats.includes(rubro);
-    const enBusca = !t || (p.nom + ' ' + p.det).toLowerCase().includes(t);
+    const enBusca = !t || (p.nom + ' ' + (p.det || '')).toLowerCase().includes(t);
     return enRubro && enBusca;
   });
 }
 
 function subtotal(){
   let s = 0;
-  carrito.forEach((cant, id) => { s += PRODUCTOS.find(p => p.id === id).precio * cant; });
+  carrito.forEach((cant, id) => { const p = PRODUCTOS.find(p => p.id === id); if (p) s += precioDe(p) * cant; });
   return s;
 }
 function unidades(){
@@ -789,7 +806,7 @@ function unidades(){
   carrito.forEach(c => u += c);
   return u;
 }
-const hayCongelados = () => [...carrito.keys()].some(id => PRODUCTOS.find(p => p.id === id).cats.includes('congelados'));
+const hayCongelados = () => [...carrito.keys()].some(id => (PRODUCTOS.find(p => p.id === id) || {cats:[]}).cats.includes('congelados'));
 
 function notaFrio(){
   if (!hayCongelados()) return '';
@@ -800,6 +817,8 @@ function notaFrio(){
     ${entrega === 'retiro' ? 'Los congelados te los entregamos en bolsa térmica.' : 'Los congelados viajan en conservadora hasta tu casa.'}
   </p>`;
 }
+
+const hayConsultar = () => [...carrito.keys()].some(id => !(PRODUCTOS.find(p => p.id === id) || {}).precio);
 
 function costoEnvio(){
   if (entrega === 'retiro') return 0;
@@ -819,13 +838,14 @@ function pintarCatalogo(){
   const lista = visibles();
   const cont = el('grilla');
 
-  el('titulo').textContent = RUBROS.find(r => r.id === rubro).nom;
+  el('titulo').textContent = nomRubro(rubro);
   el('conteo').textContent = lista.length === 1 ? '1 producto' : lista.length + ' productos';
   el('sinDatos').hidden = lista.length > 0;
 
   cont.innerHTML = lista.map(p => {
     const cant = carrito.get(p.id) || 0;
     const tags = [];
+    if (agotado(p)) tags.push('<span class="marca-tag agotado">Agotado</span>');
     if (p.antes) tags.push('<span class="marca-tag oferta">Oferta</span>');
     if (p.cats.includes('sintacc')) tags.push('<span class="marca-tag">Sin TACC</span>');
     // el rubro de la tarjeta ya dice "Congelados"; el sello solo hace falta en los otros rubros
@@ -837,23 +857,25 @@ function pintarCatalogo(){
            <span class="cant">${cant}</span>
            <button data-mas="${p.id}" aria-label="Agregar otro de ${p.nom}">+</button>
          </div>`
-      : `<button class="agregar" data-mas="${p.id}">Agregar</button>`;
+      : agotado(p)
+        ? `<button class="agregar" disabled>Sin stock</button>`
+        : `<button class="agregar" data-mas="${p.id}">Agregar</button>`;
 
-    return `<article class="tarjeta${cant > 0 ? ' puesto' : ''}">
-      <div class="lamina">
+    return `<article class="tarjeta${cant > 0 ? ' puesto' : ''}${agotado(p) ? ' sin-stock' : ''}">
+      <div class="lamina${p.foto ? ' con-foto' : ''}">
         <div class="marcas">${tags.join('')}</div>
-        ${dibujo(p)}
+        ${p.foto ? foto(p) : dibujo(p)}
       </div>
       <div class="cuerpo">
-        <p class="rubro">${RUBROS.find(r => r.id === p.cats[0]).nom}</p>
+        <p class="rubro">${nomRubro(p.cats[0])}</p>
         <h3 class="nombre">${p.nom}</h3>
-        <p class="detalle">${p.det}</p>
+        ${p.det ? `<p class="detalle">${p.det}</p>` : ''}
         <div class="ticket">
           ${p.antes ? `<span class="ticket-antes">${plata(p.antes)}</span>` : ''}
           <div class="ticket-fila">
-            <span class="ticket-peso">${p.peso}</span>
+            <span class="ticket-peso">${p.peso || ''}</span>
             <span class="ticket-guia"></span>
-            <span class="ticket-precio">${plata(p.precio)}</span>
+            <span class="ticket-precio${p.precio ? '' : ' consultar'}">${precioTxt(p)}</span>
           </div>
         </div>
         ${accion}
@@ -886,13 +908,13 @@ function pintarRemito(){
   const renglones = items.map(([id, cant]) => {
     const p = PRODUCTOS.find(x => x.id === id);
     return `<div class="renglon">
-      <div class="renglon-lam">${dibujo(p)}</div>
+      <div class="renglon-lam${p.foto ? ' con-foto' : ''}">${p.foto ? foto(p) : dibujo(p)}</div>
       <div>
         <p class="renglon-nom">${p.nom}</p>
-        <p class="renglon-uni">${p.peso} · ${plata(p.precio)} c/u</p>
+        <p class="renglon-uni">${p.peso ? p.peso + ' · ' : ''}${p.precio ? plata(p.precio) + ' c/u' : 'Precio a consultar'}</p>
       </div>
       <div class="renglon-der">
-        <span class="renglon-tot">${plata(p.precio * cant)}</span>
+        <span class="renglon-tot">${p.precio ? plata(p.precio * cant) : 'Consultar'}</span>
         <div class="paso-min">
           <button data-menos="${id}" aria-label="Quitar uno de ${p.nom}">−</button>
           <span class="cant">${cant}</span>
@@ -913,7 +935,7 @@ function pintarRemito(){
       </label>
       <label class="op${entrega === 'retiro' ? ' elegida' : ''}">
         <input type="radio" name="entrega" value="retiro" ${entrega === 'retiro' ? 'checked' : ''}>
-        <span class="op-txt">Retiro en el local<small>Leandro N. Alem 1064, de 9 a 20 h</small></span>
+        <span class="op-txt">Retiro en el local<small>${DIRECCION}</small></span>
         <span class="op-costo">Gratis</span>
       </label>
     </div>
@@ -930,7 +952,7 @@ function pintarRemito(){
   el('sumTotal').textContent = plata(sub + envio);
 
   const resta = ENVIO_GRATIS - sub;
-  const mostrarFalta = entrega === 'envio' && resta > 0;
+  const mostrarFalta = entrega === 'envio' && isFinite(resta) && resta > 0;
   el('falta').hidden = !mostrarFalta;
   if (mostrarFalta) el('falta').textContent = `Sumá ${plata(resta)} más y el envío te sale gratis`;
 
@@ -943,7 +965,7 @@ function linkWhatsApp(){
 
   const lineas = [...carrito.entries()].map(([id, cant]) => {
     const p = PRODUCTOS.find(x => x.id === id);
-    return `• ${cant} x ${p.nom} (${p.peso}) — ${plata(p.precio * cant)}`;
+    return `• ${cant} x ${p.nom}${p.peso ? ` (${p.peso})` : ''} — ${p.precio ? plata(p.precio * cant) : 'precio a consultar'}`;
   });
 
   const texto = [
@@ -955,7 +977,7 @@ function linkWhatsApp(){
     entrega === 'retiro'
       ? 'Retiro en el local'
       : `Envío a domicilio: ${envio === 0 ? 'Gratis' : plata(envio)}`,
-    `Total: ${plata(sub + envio)}`,
+    `Total: ${plata(sub + envio)}${hayConsultar() ? ' (más los productos a consultar)' : ''}`,
     '',
     entrega === 'retiro' ? '¿A qué hora lo paso a buscar?' : 'Mi dirección es:'
   ].join('\n');
@@ -1100,7 +1122,7 @@ function pintarPanel(){
       <p class="compra-intro">Entregamos en el día en Cañuelas y alrededores.</p>
       <div class="entrega-ops">
         ${opcion('entrega', 'envio', entrega === 'envio', 'Envío a domicilio', 'Hoy mismo si comprás antes de las 17 h', sub >= ENVIO_GRATIS ? 'Gratis' : plata(ENVIO))}
-        ${opcion('entrega', 'retiro', entrega === 'retiro', 'Retiro en el local', 'Leandro N. Alem 1064, de 9 a 20 h', 'Gratis')}
+        ${opcion('entrega', 'retiro', entrega === 'retiro', 'Retiro en el local', DIRECCION, 'Gratis')}
       </div>
       ${notaFrio()}
       ${entrega === 'envio' ? `<div class="grupo">
@@ -1196,7 +1218,7 @@ function pintarResumenCompra(){
   const envio = costoEnvio();
   const items = [...carrito.entries()].map(([id, cant]) => {
     const p = PRODUCTOS.find(x => x.id === id);
-    return `<p class="resumen-item"><span>${cant} x ${p.nom}</span><b>${plata(p.precio * cant)}</b></p>`;
+    return `<p class="resumen-item"><span>${cant} x ${p.nom}</span><b>${p.precio ? plata(p.precio * cant) : 'Consultar'}</b></p>`;
   }).join('');
 
   cont.innerHTML = `<h3>Tu pedido</h3>
@@ -1235,10 +1257,10 @@ function confirmarCompra(){
     nombre: compra.nombre.trim(),
     pago: compra.pago,
     pagoTxt,
-    entregaTxt: entrega === 'retiro' ? 'Retiro en Leandro N. Alem 1064' : `Envío a ${compra.calle.trim()}, ${compra.localidad.trim()}`,
+    entregaTxt: entrega === 'retiro' ? 'Retiro en ' + DIRECCION : `Envío a ${compra.calle.trim()}, ${compra.localidad.trim()}`,
     items: [...carrito.entries()].map(([id, cant]) => {
       const p = PRODUCTOS.find(x => x.id === id);
-      return {nom:p.nom, cant, total:p.precio * cant};
+      return {nom:p.nom, cant, total:precioDe(p) * cant};
     })
   };
 
@@ -1288,7 +1310,9 @@ async function copiarAlias(boton){
    Acciones
    ============================================================ */
 function sumar(id, delta){
-  const cant = (carrito.get(id) || 0) + delta;
+  const prod = PRODUCTOS.find(p => p.id === id);
+  if (!prod) return;
+  const cant = Math.min((carrito.get(id) || 0) + delta, prod.stock == null ? Infinity : prod.stock);
   if (cant <= 0) carrito.delete(id); else carrito.set(id, cant);
   refrescar();
 }
@@ -1385,13 +1409,96 @@ function medirCabecera(){
 }
 window.addEventListener('resize', medirCabecera);
 
-/* estante de la portada */
-el('estante').innerHTML = [PRODUCTOS[0], PRODUCTOS[6], PRODUCTOS[17], PRODUCTOS[22]]
-  .map(p => dibujo(p)).join('');
+/* ============================================================
+   Datos en vivo: productos, rubros y datos del local salen de
+   Supabase. La dueña los cambia desde /admin.
+   ============================================================ */
+const SUPABASE_URL = 'https://zaghzmjezcxjgkyhofvu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Dyr2chm6y7s96dsXVsSeg_NiUQ2-oV';
 
-pintarChips();
-refrescar();
-medirCabecera();
+async function leer(tabla, consulta){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?${consulta}`, {
+    headers:{apikey:SUPABASE_KEY, Authorization:'Bearer ' + SUPABASE_KEY}
+  });
+  if (!r.ok) throw new Error(tabla + ' ' + r.status);
+  return r.json();
+}
+
+function aplicarDatos(d){
+  const c = d.config;
+  if (c){
+    TIENDA = c.tienda || TIENDA;
+    WHATSAPP = (c.whatsapp || WHATSAPP).replace(/\D/g, '');
+    ALIAS = c.alias || '';
+    ENVIO = c.envio || 0;
+    ENVIO_GRATIS = c.envio_gratis || Infinity;
+    DIRECCION = c.direccion || '';
+    HORARIO = c.horario || '';
+  }
+  RUBROS = [{id:'todo', nom:'Todo el catálogo'}].concat(d.rubros.map(r => ({id:r.id, nom:r.nombre})));
+  TONO = Object.fromEntries(d.rubros.map(r => [r.id, r.tono]));
+  PRODUCTOS = d.productos.map(p => ({
+    id:p.id, nom:p.nombre, det:p.detalle || '', peso:p.peso || '', precio:p.precio, antes:p.precio_antes,
+    forma:p.forma || 'bolsa', cats:p.rubros && p.rubros.length ? p.rubros : ['almacen'], foto:p.foto_url, stock:p.stock
+  }));
+  [...carrito.keys()].forEach(id => { if (!PRODUCTOS.some(p => p.id === id)) carrito.delete(id); });
+}
+
+function pintarDatosLocal(){
+  const tel = WHATSAPP.replace(/^549/, '');
+  const txt = {
+    tienda: TIENDA,
+    horario: HORARIO,
+    direccion: DIRECCION,
+    alias: ALIAS,
+    whatsappTxt: 'WhatsApp ' + (tel.length === 10 ? `${tel.slice(0,4)} ${tel.slice(4,6)}-${tel.slice(6)}` : tel),
+    avisoEnvio: isFinite(ENVIO_GRATIS) ? `Envío gratis en Cañuelas desde ${plata(ENVIO_GRATIS)}` : 'Envíos en Cañuelas y alrededores',
+    promesaEnvio: isFinite(ENVIO_GRATIS) ? `Envío gratis desde ${plata(ENVIO_GRATIS)}` : 'Envío en el día'
+  };
+  document.querySelectorAll('[data-cfg]').forEach(n => { n.textContent = txt[n.dataset.cfg] || ''; });
+  el('aliasPie').dataset.copiar = ALIAS;
+  el('aliasPie').closest('.alias').hidden = !ALIAS;
+  document.title = `${TIENDA} — Dietética y almacén natural`;
+}
+
+function pintarEstante(){
+  const ilustrados = PRODUCTOS.filter(p => !p.foto);
+  const formas = [];
+  ilustrados.forEach(p => { if (formas.length < 4 && !formas.some(x => x.forma === p.forma)) formas.push(p); });
+  el('estante').innerHTML = formas.map(p => dibujo(p)).join('');
+}
+
+function arrancar(){
+  if (!RUBROS.some(r => r.id === rubro)) rubro = 'todo';
+  pintarDatosLocal();
+  pintarEstante();
+  pintarChips();
+  refrescar();
+  medirCabecera();
+}
+
+async function cargarDatos(){
+  try {
+    const [productos, rubros, config] = await Promise.all([
+      leer('productos', 'select=*&activo=eq.true&order=orden.asc,id.asc'),
+      leer('rubros', 'select=*&order=orden.asc'),
+      leer('config', 'select=*&id=eq.1')
+    ]);
+    const datos = {productos, rubros, config:config[0]};
+    try { localStorage.setItem('tienda-datos', JSON.stringify(datos)); } catch {}
+    aplicarDatos(datos);
+  } catch (err) {
+    // sin conexión con la base: usamos lo último que se vio en este navegador
+    let guardado = null;
+    try { guardado = JSON.parse(localStorage.getItem('tienda-datos')); } catch {}
+    if (guardado) aplicarDatos(guardado);
+    console.warn('No se pudo leer la base, uso datos guardados', err);
+  }
+  arrancar();
+}
+
+el('grilla').innerHTML = '<p class="cargando">Cargando productos…</p>';
+cargarDatos();
 </script>
 </body>
 </html>
