@@ -1,0 +1,10 @@
+Demo comercial de tienda online para dietéticas.
+
+Un solo index.html, sin dependencias: se abre con doble clic y anda sin internet.
+El pedido se cierra por WhatsApp (wa.me), no hay backend ni pasarela de pago.
+
+Para adaptarla a un cliente, tocar arriba del <script>:
+  WHATSAPP  numero que recibe el pedido
+  TIENDA    nombre que aparece en el mensaje
+  ENVIO / ENVIO_GRATIS  costo y minimo de envio
+  PRODUCTOS lista del catalogo

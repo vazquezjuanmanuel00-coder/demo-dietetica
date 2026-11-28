@@ -1,0 +1,1391 @@
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DIETETICSJU</title>
+<meta name="description" content="Catálogo online de DIETETICSJU. Elegí tus productos y mandá el pedido por WhatsApp.">
+<meta name="theme-color" content="#1E2A1C">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  --tinta:#1E2A1C;
+  --tinta-70:rgba(30,42,28,.72);
+  --tinta-45:rgba(30,42,28,.45);
+  --tinta-15:rgba(30,42,28,.15);
+  --kraft:#E6D9BF;
+  --kraft-osc:#D6C4A2;
+  --papel:#F7F1E1;
+  --blanco:#FFFCF4;
+  --brote:#4C7A2E;
+  --brote-osc:#39601F;
+  --sello:#A6402A;
+  --r:10px;
+  --sombra:0 1px 0 rgba(30,42,28,.06), 0 10px 26px -18px rgba(30,42,28,.55);
+  --display:"Bahnschrift Condensed","Bahnschrift","Roboto Condensed","Arial Narrow","Helvetica Neue Condensed",Arial,sans-serif;
+  --texto:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,"SF Mono",Menlo,monospace;
+}
+
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--texto);
+  color:var(--tinta);
+  background:var(--kraft);
+  line-height:1.5;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23r)' opacity='.085'/%3E%3C/svg%3E");
+}
+body.abierto{overflow:hidden}
+
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:.01em;line-height:1.05}
+p{margin:0}
+svg,img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+
+:focus-visible{outline:2.5px solid var(--brote);outline-offset:2px;border-radius:3px}
+
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.envoltorio{width:100%;max-width:1180px;margin:0 auto;padding:0 14px;position:relative;z-index:1}
+
+/* ---------- barra de aviso ---------- */
+.aviso{background:var(--tinta);color:var(--kraft);position:relative;z-index:3}
+.aviso-in{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:32px;padding:6px 14px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-align:center;
+}
+.aviso-in span{white-space:nowrap}
+.aviso-pt{width:4px;height:4px;border-radius:50%;background:var(--brote);flex:none}
+.aviso-horario,.aviso-pt{display:none}
+
+/* ---------- cabecera ---------- */
+.cab{position:sticky;top:0;z-index:30;background:var(--papel);border-bottom:1px solid var(--tinta-15)}
+.cab-in{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.marca{grid-area:1/1/2/2;display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0}
+.marca-sello{flex:none;width:52px;height:52px}
+.marca-txt{display:flex;flex-direction:column;min-width:0}
+.marca-nom{font-family:var(--display);font-size:22px;line-height:1}
+.marca-nom b{font-weight:700}
+.marca-nom span{color:var(--brote-osc)}
+.marca-baj{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-45);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.buscar{grid-area:2/1/3/3;position:relative;display:flex;align-items:center}
+.buscar svg{position:absolute;left:11px;width:16px;height:16px;color:var(--tinta-45);pointer-events:none}
+.buscar input{
+  width:100%;padding:10px 12px 10px 34px;
+  background:var(--blanco);border:1px solid var(--tinta-15);border-radius:var(--r);font-size:15px;
+}
+.buscar input::placeholder{color:var(--tinta-45)}
+
+.btn-pedido{
+  grid-area:1/2/2/3;justify-self:end;
+  position:relative;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:var(--r);
+  background:var(--tinta);color:var(--kraft);
+  font-family:var(--display);font-size:15px;letter-spacing:.03em;text-transform:uppercase;
+}
+.btn-pedido svg{width:17px;height:17px}
+.btn-pedido .cuenta{
+  min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--brote);color:#fff;
+  font-family:var(--mono);font-size:11px;line-height:19px;text-align:center;letter-spacing:0;
+}
+.btn-pedido .cuenta[hidden]{display:none}
+.pulso{animation:pulso .34s ease}
+@keyframes pulso{0%{transform:scale(1)}45%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* ---------- categorias ---------- */
+.cats{position:sticky;top:var(--alto-cab,112px);z-index:20;background:var(--kraft);border-bottom:1px solid var(--tinta-15)}
+.cats-in{display:flex;gap:7px;overflow-x:auto;padding:9px 14px;scrollbar-width:none}
+.cats-in::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;padding:7px 13px;border-radius:99px;border:1px solid var(--tinta-15);background:var(--papel);
+  font-family:var(--display);font-size:14px;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--tinta-70);white-space:nowrap;transition:background .15s,color .15s,border-color .15s;
+}
+.chip:hover{border-color:var(--tinta-45)}
+.chip[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--kraft)}
+
+/* ---------- portada ---------- */
+.portada{padding:26px 0 22px;position:relative;z-index:1}
+.portada-in{display:grid;gap:22px}
+.ojo{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--brote-osc);display:flex;align-items:center;gap:9px}
+.ojo::after{content:"";height:1px;flex:1;background:var(--tinta-15)}
+.portada h1{font-size:clamp(34px,9vw,58px);margin:13px 0 0;max-width:15ch}
+.portada h1 em{font-style:normal;color:var(--brote-osc)}
+.portada-baj{margin-top:13px;font-size:15.5px;color:var(--tinta-70);max-width:46ch}
+.promesas{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+.promesa{
+  display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:99px;
+  background:var(--papel);border:1px solid var(--tinta-15);
+  font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+}
+.promesa svg{width:13px;height:13px;color:var(--brote);flex:none}
+
+.estante{position:relative;padding-bottom:12px}
+.estante-frascos{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.estante-frascos svg{height:clamp(96px,26vw,150px);width:auto}
+.estante-tabla{height:9px;border-radius:2px;background:var(--kraft-osc);border-top:1px solid rgba(255,255,255,.55);box-shadow:0 9px 18px -13px rgba(30,42,28,.8)}
+.estante-nota{text-align:center;margin-top:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-45)}
+
+/* ---------- catalogo ---------- */
+.catalogo{padding-bottom:36px;position:relative;z-index:1;scroll-margin-top:150px}
+.cat-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--tinta-15);padding:18px 0 14px}
+.cat-cab h2{font-size:26px}
+.cat-cab .conteo{color:var(--tinta-45);white-space:nowrap}
+
+.grilla{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+
+.tarjeta{
+  display:flex;flex-direction:column;background:var(--papel);
+  border:1px solid var(--tinta-15);border-radius:var(--r);overflow:hidden;box-shadow:var(--sombra);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.tarjeta:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(30,42,28,.06),0 16px 30px -20px rgba(30,42,28,.7)}
+.tarjeta.puesto{border-color:var(--brote)}
+
+.lamina{position:relative;background:linear-gradient(178deg,#EFE6D0 0%,#E3D5B7 100%);padding:14px 10px 0;display:flex;justify-content:center}
+.lamina svg{height:104px;width:auto}
+.lamina::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:rgba(30,42,28,.18)}
+.marcas{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.marca-tag{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;
+  padding:3px 6px;border-radius:3px;background:var(--papel);border:1px solid var(--tinta-15);color:var(--tinta-70);
+}
+.marca-tag.oferta{background:var(--sello);border-color:var(--sello);color:#fff}
+.marca-tag.frio{color:#3D6183;border-color:rgba(107,147,184,.55)}
+
+.cuerpo{display:flex;flex-direction:column;flex:1;padding:11px 11px 12px}
+.rubro{font-family:var(--mono);font-size:8.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--tinta-45)}
+.nombre{font-size:14.5px;font-weight:600;margin-top:5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.detalle{font-size:12.5px;color:var(--tinta-70);margin-top:3px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+
+.ticket{margin-top:auto;padding-top:10px}
+.ticket-antes{font-family:var(--mono);font-size:10px;color:var(--tinta-45);text-decoration:line-through;display:block;text-align:right;margin-bottom:2px}
+.ticket-fila{display:flex;align-items:baseline;gap:8px;border-top:1px dashed var(--tinta-15);padding-top:8px}
+.ticket-peso{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--tinta-45);white-space:nowrap}
+.ticket-guia{flex:1;border-bottom:1px dotted var(--tinta-15);transform:translateY(-3px)}
+.ticket-precio{font-family:var(--display);font-size:22px;line-height:1;white-space:nowrap}
+
+.agregar{
+  margin-top:10px;width:100%;padding:10px;border-radius:8px;background:var(--tinta);color:var(--kraft);
+  font-family:var(--display);font-size:15px;letter-spacing:.05em;text-transform:uppercase;transition:background .15s;
+}
+.agregar:hover{background:var(--brote-osc)}
+
+.paso{margin-top:10px;display:grid;grid-template-columns:38px 1fr 38px;align-items:center;border:1px solid var(--brote);border-radius:8px;overflow:hidden}
+.paso button{height:38px;color:var(--brote-osc);font-size:19px;line-height:1;font-family:var(--display)}
+.paso button:hover{background:rgba(76,122,46,.1)}
+.paso .cant{text-align:center;font-family:var(--mono);font-size:13px}
+
+.sin-datos{text-align:center;padding:44px 12px;color:var(--tinta-70)}
+.sin-datos b{display:block;font-family:var(--display);font-size:22px;margin-bottom:5px;color:var(--tinta)}
+
+/* ---------- pie ---------- */
+.pie{background:var(--tinta);color:var(--kraft);padding:32px 0 40px;position:relative;z-index:1}
+.pie-in{display:grid;gap:26px}
+.pie h3{font-size:19px;margin-bottom:9px;color:var(--blanco)}
+.pie p,.pie li{font-size:13.5px;color:rgba(230,217,191,.72)}
+.pie ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.pie-marca{font-family:var(--display);font-size:27px;color:var(--blanco)}
+.pie-legal{
+  margin-top:26px;padding-top:16px;border-top:1px solid rgba(230,217,191,.18);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(230,217,191,.5);
+}
+
+/* ---------- remito ---------- */
+.velo{position:fixed;inset:0;z-index:40;background:rgba(30,42,28,.55);opacity:0;pointer-events:none;transition:opacity .22s}
+.velo.visible{opacity:1;pointer-events:auto}
+
+.remito{
+  position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(420px,100%);
+  display:flex;flex-direction:column;background:var(--papel);
+  transform:translateX(101%);transition:transform .26s cubic-bezier(.4,0,.2,1);
+  box-shadow:-20px 0 50px -30px rgba(30,42,28,.9);
+}
+.remito.visible{transform:none}
+.remito-cab{flex:none;padding:15px 15px 13px;background:var(--tinta);color:var(--kraft);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.remito-cab h2{font-size:21px;color:var(--blanco)}
+.remito-cab .mono{color:rgba(230,217,191,.6);margin-top:3px}
+.cerrar{color:var(--kraft);padding:5px;margin:-5px}
+.cerrar svg{width:20px;height:20px}
+.troquel{flex:none;height:9px;background-color:var(--tinta);background-image:radial-gradient(circle at 5px 0,transparent 4.5px,var(--papel) 5px);background-size:10px 9px;background-repeat:repeat-x}
+
+.remito-cuerpo{flex:1;overflow-y:auto;padding:14px 15px}
+.renglon{display:grid;grid-template-columns:46px 1fr auto;gap:11px;padding:11px 0;border-bottom:1px dashed var(--tinta-15)}
+.renglon-lam{background:var(--kraft);border-radius:6px;display:flex;align-items:center;justify-content:center;padding:4px}
+.renglon-lam svg{height:38px;width:auto}
+.renglon-nom{font-size:13.5px;font-weight:600;line-height:1.3}
+.renglon-uni{font-family:var(--mono);font-size:10px;color:var(--tinta-45);margin-top:2px}
+.renglon-der{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:7px}
+.renglon-tot{font-family:var(--display);font-size:17px;line-height:1;white-space:nowrap}
+.paso-min{display:grid;grid-template-columns:26px 30px 26px;align-items:center;border:1px solid var(--tinta-15);border-radius:6px;overflow:hidden;background:var(--blanco)}
+.paso-min button{height:26px;font-family:var(--display);font-size:15px;line-height:1;color:var(--tinta-70)}
+.paso-min button:hover{background:var(--kraft)}
+.paso-min .cant{text-align:center;font-family:var(--mono);font-size:11.5px}
+
+.remito-vacio{text-align:center;padding:52px 16px;color:var(--tinta-70)}
+.remito-vacio svg{width:52px;height:52px;margin:0 auto 14px;color:var(--tinta-15)}
+.remito-vacio b{display:block;font-family:var(--display);font-size:21px;color:var(--tinta);margin-bottom:5px}
+
+.entrega{margin:16px 0 4px}
+.entrega-tit{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-45);margin-bottom:8px}
+.entrega-ops{display:grid;gap:7px}
+.op{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--tinta-15);border-radius:8px;background:var(--blanco);cursor:pointer}
+.op input{accent-color:var(--brote);width:17px;height:17px;flex:none}
+.op-txt{flex:1;font-size:13.5px}
+.op-txt small{display:block;color:var(--tinta-45);font-size:11.5px}
+.op-costo{font-family:var(--mono);font-size:11px;white-space:nowrap}
+.op.elegida{border-color:var(--brote);background:rgba(76,122,46,.06)}
+.nota-frio{
+  display:flex;align-items:center;gap:8px;margin-top:9px;padding:9px 11px;border-radius:8px;
+  background:rgba(107,147,184,.12);color:#3D6183;
+  font-family:var(--mono);font-size:10px;letter-spacing:.04em;line-height:1.5;
+}
+.nota-frio svg{width:14px;height:14px;flex:none}
+
+.remito-pie{flex:none;border-top:1px solid var(--tinta-15);background:var(--blanco);padding:13px 15px calc(13px + env(safe-area-inset-bottom))}
+.suma{display:grid;gap:5px;margin-bottom:11px}
+.suma-fila{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--tinta-70)}
+.suma-fila b{font-family:var(--mono);font-size:12.5px;color:var(--tinta)}
+.suma-fila.gratis b{color:var(--brote-osc)}
+.suma-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:9px;border-top:1px dashed var(--tinta-15)}
+.suma-total span{font-family:var(--display);font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.suma-total b{font-family:var(--display);font-size:29px;line-height:1}
+.falta{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--brote-osc);background:rgba(76,122,46,.09);border-radius:6px;padding:7px 9px;margin-bottom:10px;text-align:center}
+.wa{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;border-radius:9px;
+  background:var(--brote);color:#fff;text-decoration:none;
+  font-family:var(--display);font-size:18px;letter-spacing:.04em;text-transform:uppercase;transition:background .15s;
+}
+.wa:hover{background:var(--brote-osc)}
+.wa svg{width:20px;height:20px;flex:none}
+.btn-comprar{
+  width:100%;padding:14px;border-radius:9px;background:var(--tinta);color:var(--kraft);
+  font-family:var(--display);font-size:18px;letter-spacing:.04em;text-transform:uppercase;transition:background .15s;
+}
+.btn-comprar:hover{background:#2C3E29}
+.wa-alt{margin-top:8px;padding:11px;background:transparent;color:var(--brote-osc);border:1px solid rgba(76,122,46,.5);font-size:15px}
+.wa-alt:hover{background:rgba(76,122,46,.09);color:var(--brote-osc)}
+
+/* ---------- barra movil ---------- */
+.movil{
+  position:fixed;left:0;right:0;bottom:0;z-index:35;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 14px calc(11px + env(safe-area-inset-bottom));
+  background:var(--tinta);color:var(--kraft);
+  transform:translateY(110%);transition:transform .24s cubic-bezier(.4,0,.2,1);
+}
+.movil.visible{transform:none}
+.movil-izq{display:flex;flex-direction:column;line-height:1.2}
+.movil-izq .mono{color:rgba(230,217,191,.6)}
+.movil-izq b{font-family:var(--display);font-size:22px}
+.movil button{padding:11px 17px;border-radius:8px;background:var(--brote);color:#fff;font-family:var(--display);font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+
+/* ---------- alias de transferencia ---------- */
+.alias{display:grid;gap:6px;margin-top:14px}
+.alias-eti{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-45)}
+.alias-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  padding:10px 12px;border:1px dashed var(--tinta-15);border-radius:8px;background:var(--blanco);text-align:left;
+}
+.alias-btn:hover{border-color:var(--brote)}
+.alias-txt{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.alias-accion{
+  flex:none;display:flex;align-items:center;gap:5px;
+  font-family:var(--display);font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--brote-osc);
+}
+.alias-accion svg{width:13px;height:13px}
+.alias-btn.copiado .alias-accion{color:var(--brote)}
+.pie .alias-eti{color:rgba(230,217,191,.55)}
+.pie .alias-btn{background:transparent;border-color:rgba(230,217,191,.3)}
+.pie .alias-txt{color:var(--blanco)}
+.pie .alias-accion{color:#9BC77A}
+
+/* ---------- compra (checkout) ---------- */
+.compra{position:fixed;inset:0;z-index:60;background:var(--kraft);overflow-y:auto;overscroll-behavior:contain}
+.compra[hidden]{display:none}
+.compra-cab{position:sticky;top:0;z-index:2;background:var(--papel);border-bottom:1px solid var(--tinta-15)}
+.compra-cab-in{
+  max-width:1000px;margin:0 auto;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.compra-marca{font-family:var(--display);font-size:19px;letter-spacing:.02em}
+.compra-cerrar{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;color:var(--tinta-70);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.seguir-corto{display:none}
+.compra-cerrar svg{width:15px;height:15px}
+.compra-cerrar:hover{color:var(--tinta)}
+
+.pasos{display:none;list-style:none;margin:0;padding:0;gap:6px;align-items:center}
+.pasos.visible{display:flex}
+.pasos li{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--tinta-45)}
+.pasos li::after{content:"";width:16px;height:1px;background:var(--tinta-15)}
+.pasos li:last-child::after{display:none}
+.pasos .bolita{
+  width:18px;height:18px;border-radius:50%;border:1px solid var(--tinta-15);
+  display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--tinta-45);
+}
+.pasos li.activo{color:var(--tinta)}
+.pasos li.activo .bolita{background:var(--tinta);border-color:var(--tinta);color:var(--kraft)}
+.pasos li.hecho .bolita{background:var(--brote);border-color:var(--brote);color:#fff}
+
+.compra-cuerpo{max-width:1000px;margin:0 auto;padding:18px 14px 44px;display:grid;gap:18px;align-items:start}
+.compra-panel{background:var(--papel);border:1px solid var(--tinta-15);border-radius:var(--r);padding:16px}
+.compra-panel h2{font-size:23px;margin-bottom:3px}
+.compra-intro{font-size:13.5px;color:var(--tinta-70);margin-bottom:16px}
+
+.campos{display:grid;gap:12px}
+.campos-2{grid-template-columns:1fr 1fr}
+.campo{display:grid;gap:5px;min-width:0}
+.campo label{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--tinta-45)}
+.campo input,.campo select{
+  width:100%;padding:10px 12px;border:1px solid var(--tinta-15);border-radius:8px;
+  background:var(--blanco);font-size:15px;
+}
+.campo input::placeholder{color:var(--tinta-45)}
+.campo input[aria-invalid="true"]{border-color:var(--sello);background:rgba(166,64,42,.05)}
+.campo .error{font-size:12px;color:var(--sello)}
+.campo-ancho{grid-column:1/-1}
+
+.grupo{margin-top:18px}
+.grupo-tit{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-45);margin-bottom:8px}
+
+.compra-acciones{display:flex;gap:10px;margin-top:20px}
+.btn-seguir{
+  flex:1;padding:14px;border-radius:9px;background:var(--brote);color:#fff;
+  font-family:var(--display);font-size:17px;letter-spacing:.04em;text-transform:uppercase;transition:background .15s;
+}
+.btn-seguir:hover{background:var(--brote-osc)}
+.btn-atras{
+  padding:14px 16px;border-radius:9px;border:1px solid var(--tinta-15);color:var(--tinta-70);
+  font-family:var(--display);font-size:17px;letter-spacing:.04em;text-transform:uppercase;
+}
+.btn-atras:hover{border-color:var(--tinta-45);color:var(--tinta)}
+
+.compra-resumen{background:var(--papel);border:1px solid var(--tinta-15);border-radius:var(--r);padding:15px}
+.compra-resumen h3{font-size:17px;margin-bottom:11px}
+.resumen-item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--tinta-15);font-size:13px}
+.resumen-item span{color:var(--tinta-70)}
+.resumen-item b{font-family:var(--mono);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.resumen-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:11px;margin-top:9px;border-top:1px solid var(--tinta-15)}
+.resumen-total span{font-family:var(--display);font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.resumen-total b{font-family:var(--display);font-size:26px;line-height:1}
+.seguro{
+  display:flex;align-items:center;gap:7px;margin-top:12px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--tinta-45);
+}
+.seguro svg{width:13px;height:13px;color:var(--brote);flex:none}
+
+/* confirmación */
+.listo{text-align:center;padding:14px 4px 6px}
+.listo-tilde{
+  width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:var(--brote);
+  display:flex;align-items:center;justify-content:center;
+}
+.listo-tilde svg{width:29px;height:29px;color:#fff}
+.listo h2{font-size:27px}
+.listo-num{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-45);margin-top:6px}
+.listo-baj{font-size:14px;color:var(--tinta-70);margin:12px auto 0;max-width:44ch}
+.listo-datos{display:grid;gap:7px;margin-top:18px;text-align:left;padding:13px;background:var(--blanco);border:1px solid var(--tinta-15);border-radius:8px}
+.listo-dato{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}
+.listo-dato span{color:var(--tinta-45)}
+.listo-dato b{font-weight:600;text-align:right}
+.listo .alias{margin-top:16px;text-align:left}
+.listo .compra-acciones{margin-top:18px}
+.listo .wa{margin-top:0}
+
+/* ---------- responsive ---------- */
+@media (min-width:560px){
+  .grilla{grid-template-columns:repeat(3,1fr);gap:12px}
+  .lamina svg{height:118px}
+  .nombre{font-size:15px}
+  .aviso-horario,.aviso-pt{display:block}
+}
+@media (min-width:860px){
+  .envoltorio{padding:0 24px}
+  .cab-in{grid-template-columns:auto minmax(220px,1fr) auto;gap:20px;padding-top:13px;padding-bottom:13px}
+  .marca,.buscar,.btn-pedido{grid-area:auto}
+  .cats-in{padding:10px 24px}
+  .portada{padding:44px 0 34px}
+  .portada-in{grid-template-columns:1.05fr .95fr;align-items:center;gap:34px}
+  .grilla{grid-template-columns:repeat(4,1fr)}
+  .lamina svg{height:132px}
+  .cat-cab h2{font-size:32px}
+  .pie-in{grid-template-columns:1.4fr 1fr 1fr}
+  .movil{display:none}
+  .pasos.visible{display:flex}
+  .compra-cuerpo{grid-template-columns:1.35fr .65fr;gap:22px;padding-top:26px}
+  .compra-resumen{position:sticky;top:86px}
+  .compra-panel{padding:22px}
+}
+@media (max-width:859px){
+  .paso-txt{display:none}
+  .campos-2{grid-template-columns:1fr}
+  .seguir-largo{display:none}
+  .seguir-corto{display:inline}
+  .pasos li::after{width:10px}
+  .compra-resumen{order:-1}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+
+
+
+<div class="aviso">
+  <div class="aviso-in">
+    <span>Envío gratis en Cañuelas desde $35.000</span>
+    <span class="aviso-pt"></span>
+    <span class="aviso-horario">Lun a sáb de 9 a 20 h</span>
+  </div>
+</div>
+
+<header class="cab" id="cab">
+  <div class="envoltorio cab-in">
+    <a class="marca" href="#">
+      <img class="marca-sello" alt="" width="144" height="144" src="data:image/png;base64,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">
+      <span class="marca-txt">
+        <span class="marca-nom"><b>DIETETICS</b><span>JU</span></span>
+        <span class="marca-baj">Dietética · almacén natural</span>
+      </span>
+    </a>
+
+    <div class="buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+      </svg>
+      <input type="search" id="q" placeholder="Buscar en el catálogo" aria-label="Buscar productos" autocomplete="off">
+    </div>
+
+    <button class="btn-pedido" id="abrir" aria-label="Ver mi pedido">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
+      </svg>
+      Pedido
+      <span class="cuenta" id="cuenta" hidden aria-live="polite"></span>
+    </button>
+  </div>
+</header>
+
+<nav class="cats" aria-label="Categorías">
+  <div class="cats-in" id="chips"></div>
+</nav>
+
+<main>
+  <section class="portada">
+    <div class="envoltorio portada-in">
+      <div>
+        <p class="ojo">Cañuelas</p>
+        <h1>El almacén natural del barrio, <em>a domicilio</em>.</h1>
+        <p class="portada-baj">Elegí del catálogo y mandanos el pedido por WhatsApp. Pesamos y envasamos el mismo día que sale para tu casa.</p>
+        <div class="promesas">
+          <span class="promesa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+            Envío gratis desde $35.000
+          </span>
+          <span class="promesa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+            Retiro en el local sin cargo
+          </span>
+          <span class="promesa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+            A granel, fraccionado del día
+          </span>
+        </div>
+      </div>
+      <div class="estante">
+        <div class="estante-frascos" id="estante" aria-hidden="true"></div>
+        <div class="estante-tabla"></div>
+        <p class="estante-nota">Más de 400 productos en el local</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="catalogo">
+    <div class="envoltorio">
+      <div class="cat-cab">
+        <h2 id="titulo">Todo el catálogo</h2>
+        <span class="mono conteo" id="conteo"></span>
+      </div>
+      <div class="grilla" id="grilla"></div>
+      <div class="sin-datos" id="sinDatos" hidden>
+        <b>No encontramos ese producto</b>
+        <p>Probá con otra palabra o mirá el catálogo completo.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltorio pie-in">
+    <div>
+      <p class="pie-marca">DIETETICSJU</p>
+      <p style="margin-top:9px">Dietética y almacén natural. Frutos secos, suplementos y productos sin TACC fraccionados en el día.</p>
+    </div>
+    <div>
+      <h3>Dónde estamos</h3>
+      <ul>
+        <li>Leandro N. Alem 1064, Cañuelas</li>
+        <li>Lunes a sábado de 9 a 20 h</li>
+        <li>WhatsApp 2226 68-7555</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Cómo pagás</h3>
+      <ul>
+        <li>Efectivo al recibir o retirar</li>
+        <li>Débito y crédito</li>
+        <li>3 cuotas sin interés desde $50.000</li>
+      </ul>
+      <div class="alias">
+        <span class="alias-eti">Alias para transferencias</span>
+        <button class="alias-btn" data-copiar="juli.dieteticsju">
+          <span class="alias-txt">juli.dieteticsju</span>
+          <span class="alias-accion">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>
+            </svg>
+            Copiar
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="envoltorio">
+    <p class="pie-legal">Demo comercial · Los productos y precios son de muestra</p>
+  </div>
+</footer>
+
+<div class="velo" id="velo"></div>
+
+<aside class="remito" id="remito" role="dialog" aria-modal="true" aria-label="Mi pedido" aria-hidden="true">
+  <div class="remito-cab">
+    <div>
+      <h2>Mi pedido</h2>
+      <p class="mono" id="remitoSub">DIETETICSJU · Cañuelas</p>
+    </div>
+    <button class="cerrar" id="cerrar" aria-label="Cerrar el pedido">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="troquel"></div>
+
+  <div class="remito-cuerpo" id="remitoCuerpo"></div>
+
+  <div class="remito-pie" id="remitoPie" hidden>
+    <div class="falta" id="falta" hidden></div>
+    <div class="suma">
+      <div class="suma-fila"><span>Subtotal</span><b id="sumSubtotal">$0</b></div>
+      <div class="suma-fila" id="filaEnvio"><span id="etiEnvio">Envío a domicilio</span><b id="sumEnvio">$0</b></div>
+      <div class="suma-total"><span>Total</span><b id="sumTotal">$0</b></div>
+    </div>
+    <button class="btn-comprar" id="irComprar">Finalizar compra</button>
+    <a class="wa wa-alt" id="wa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.94.53 3.75 1.44 5.31L2 22l4.98-1.6a9.8 9.8 0 005.06 1.4h.01c5.43 0 9.84-4.4 9.84-9.84S17.47 2 12.04 2zm5.75 13.9c-.24.68-1.42 1.31-1.95 1.36-.5.05-.96.23-3.24-.68-2.73-1.08-4.46-3.87-4.6-4.05-.13-.18-1.1-1.46-1.1-2.79 0-1.33.7-1.98.94-2.25.25-.27.54-.34.72-.34.18 0 .36 0 .52.01.17.01.39-.06.61.47.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.18-.14.29-.27.45-.14.16-.29.36-.41.48-.14.13-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.04.93 1.92 1.21 2.19 1.35.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.64-.17 1.32z"/>
+      </svg>
+      Pedir por WhatsApp
+    </a>
+  </div>
+</aside>
+
+<div class="compra" id="compra" role="dialog" aria-modal="true" aria-label="Finalizar compra" hidden>
+  <header class="compra-cab">
+    <div class="compra-cab-in">
+      <span class="compra-marca">DIETETICSJU</span>
+      <ol class="pasos" id="pasos"></ol>
+      <button class="compra-cerrar" id="compraCerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="seguir-largo">Seguir comprando</span>
+        <span class="seguir-corto">Volver</span>
+      </button>
+    </div>
+  </header>
+  <div class="compra-cuerpo">
+    <section class="compra-panel" id="compraPanel"></section>
+    <aside class="compra-resumen" id="compraResumen"></aside>
+  </div>
+</div>
+
+<div class="movil" id="movil">
+  <div class="movil-izq">
+    <span class="mono" id="movilItems">0 productos</span>
+    <b id="movilTotal">$0</b>
+  </div>
+  <button id="abrirMovil">Ver pedido</button>
+</div>
+
+<script>
+/* ============================================================
+   Datos de la demo — cambiá acá el número y el nombre
+   ============================================================ */
+const WHATSAPP = '5492226687555';        // número al que llega el pedido
+const TIENDA   = 'DIETETICSJU';
+const ALIAS    = 'juli.dieteticsju';     // alias para transferencias
+const ENVIO           = 3900;
+const ENVIO_GRATIS    = 35000;
+
+const RUBROS = [
+  {id:'todo',        nom:'Todo el catálogo'},
+  {id:'almacen',     nom:'Almacén natural'},
+  {id:'frutos',      nom:'Frutos secos'},
+  {id:'sintacc',     nom:'Sin TACC'},
+  {id:'congelados',  nom:'Congelados'},
+  {id:'suplementos', nom:'Suplementos'},
+  {id:'infusiones',  nom:'Infusiones'}
+];
+
+const TONO = {
+  almacen:'#C08214', frutos:'#A6552A', sintacc:'#7A9E45',
+  suplementos:'#3E6B7A', infusiones:'#4C7A2E',
+  congelados:'#6B93B8'
+};
+
+const PRODUCTOS = [
+  {id:1,  nom:'Miel pura de abeja',            det:'Cosecha de Entre Ríos',        peso:'500 g',        precio:8600,  forma:'frasco',   cats:['almacen']},
+  {id:2,  nom:'Aceite de coco virgen',         det:'Primera prensada en frío',     peso:'500 ml',       precio:12400, forma:'frasco',   cats:['almacen']},
+  {id:3,  nom:'Pasta de maní integral',        det:'Sin azúcar ni aceites',        peso:'380 g',        precio:9800,  forma:'frasco',   cats:['almacen','sintacc']},
+  {id:4,  nom:'Granola artesanal con nueces',  det:'Horneada en el local',         peso:'1 kg',         precio:11500, forma:'bolsa',    cats:['almacen']},
+  {id:5,  nom:'Avena instantánea',             det:'Fraccionada del día',          peso:'1 kg',         precio:4900,  forma:'bolsa',    cats:['almacen']},
+  {id:6,  nom:'Mermelada de frutos rojos',     det:'Endulzada con fruta',          peso:'350 g',        precio:7200,  forma:'frasco',   cats:['almacen']},
+
+  {id:7,  nom:'Almendras crudas',              det:'Calibre grande, sin sal',      peso:'500 g',        precio:16900, forma:'bolsa',    cats:['frutos']},
+  {id:8,  nom:'Nueces mariposa',               det:'Mitades enteras',              peso:'500 g',        precio:18400, antes:21900, forma:'bolsa', cats:['frutos']},
+  {id:9,  nom:'Castañas de cajú tostadas',     det:'Tostado suave sin sal',        peso:'500 g',        precio:19700, forma:'bolsa',    cats:['frutos']},
+  {id:10, nom:'Mix de frutos secos y pasas',   det:'Almendra, nuez, cajú y pasas', peso:'500 g',        precio:10900, forma:'bolsa',    cats:['frutos']},
+  {id:11, nom:'Dátiles medjool',               det:'Importados, sin carozo',       peso:'250 g',        precio:12800, forma:'caja',     cats:['frutos']},
+  {id:12, nom:'Semillas de chía',              det:'Origen Salta',                 peso:'500 g',        precio:6400,  forma:'bolsa',    cats:['frutos','sintacc']},
+
+  {id:13, nom:'Harina de almendras',           det:'Molida fina, sin piel',        peso:'500 g',        precio:14800, forma:'bolsa',    cats:['sintacc']},
+  {id:14, nom:'Premezcla para pan sin TACC',   det:'Rinde 2 panes',                peso:'1 kg',         precio:8900,  forma:'bolsa',    cats:['sintacc']},
+  {id:15, nom:'Fideos de arroz integral',      det:'Tipo spaghetti',               peso:'500 g',        precio:5600,  forma:'paquete',  cats:['sintacc']},
+  {id:16, nom:'Galletitas de arroz con sésamo',det:'Bajas en sodio',               peso:'120 g',        precio:3400,  forma:'paquete',  cats:['sintacc']},
+  {id:17, nom:'Pan de molde sin TACC',         det:'Congelado, listo para tostar', peso:'400 g',        precio:7900,  forma:'paquete',  cats:['sintacc','congelados']},
+
+  {id:18, nom:'Proteína whey vainilla',        det:'27 g de proteína por medida',  peso:'1 kg',         precio:58000, antes:67500, forma:'pote', cats:['suplementos']},
+  {id:19, nom:'Creatina monohidrato',          det:'Micronizada, sin sabor',       peso:'300 g',        precio:32400, forma:'pote',     cats:['suplementos']},
+  {id:20, nom:'Colágeno con magnesio',         det:'Hidrolizado, sabor neutro',    peso:'300 g',        precio:24900, forma:'pote',     cats:['suplementos']},
+  {id:21, nom:'Magnesio + B6',                 det:'60 cápsulas, 1 por día',       peso:'60 cáps.',     precio:9700,  forma:'frasco',   cats:['suplementos']},
+  {id:22, nom:'Omega 3 ultra',                 det:'60 cápsulas de 1000 mg',       peso:'60 cáps.',     precio:15600, forma:'frasco',   cats:['suplementos']},
+
+  {id:23, nom:'Yerba mate orgánica sin palo',  det:'Despalillada, secado sin humo',peso:'500 g',        precio:7900,  forma:'paquete',  cats:['infusiones']},
+  {id:24, nom:'Té verde con jengibre',         det:'20 saquitos',                  peso:'40 g',         precio:4300,  forma:'caja',     cats:['infusiones']},
+  {id:25, nom:'Mix de hierbas digestivas',     det:'Boldo, menta y manzanilla',    peso:'100 g',        precio:5200,  forma:'bolsa',    cats:['infusiones']},
+
+  {id:26, nom:'Leche de almendras',            det:'Sin azúcar agregada',          peso:'1 L',          precio:6800,  forma:'botella',  cats:['almacen','sintacc']},
+  {id:27, nom:'Queso untable de castañas',     det:'De castañas fermentadas',      peso:'200 g',        precio:13900, forma:'pote',     cats:['almacen']},
+  {id:28, nom:'Hamburguesas de lentejas',      det:'Caja por 4 unidades',          peso:'360 g',        precio:8700,  forma:'caja',     cats:['congelados']},
+
+  {id:29, nom:'Medallones de espinaca',        det:'Caja por 4, con avena',        peso:'320 g',        precio:7400,  forma:'caja',     cats:['congelados']},
+  {id:30, nom:'Milanesas de soja',             det:'Caja por 6 unidades',          peso:'600 g',        precio:8900,  forma:'caja',     cats:['congelados']},
+  {id:31, nom:'Empanadas de verdura',          det:'Docena por 6, masa casera',    peso:'660 g',        precio:9600,  forma:'caja',     cats:['congelados']},
+  {id:32, nom:'Ñoquis de calabaza',            det:'Listos en 3 minutos',          peso:'500 g',        precio:6800,  forma:'paquete',  cats:['congelados','sintacc']},
+  {id:33, nom:'Frutos rojos congelados',       det:'Frutilla, arándano y mora',    peso:'500 g',        precio:11200, forma:'bolsa',    cats:['congelados']},
+  {id:34, nom:'Pulpa de açaí',                 det:'Sin azúcar, lista para bowl',  peso:'400 g',        precio:9400,  antes:11500, forma:'bolsa', cats:['congelados']},
+  {id:35, nom:'Helado de banana y cacao',      det:'Solo fruta, sin lácteos',      peso:'500 ml',       precio:8300,  forma:'pote',     cats:['congelados']},
+  {id:36, nom:'Vegetales al wok',              det:'Brócoli, zanahoria y chaucha', peso:'500 g',        precio:6200,  forma:'bolsa',    cats:['congelados']}
+];
+
+/* ============================================================
+   Ilustraciones — dibujadas acá para que la página funcione
+   sin internet (nada de fotos externas que se rompan)
+   ============================================================ */
+function tonoDe(p){ return TONO[p.cats[0]] || '#C08214'; }
+
+const FORMAS = {
+  frasco: c => `
+    <rect x="21" y="7" width="42" height="13" rx="3.5" fill="${c}" stroke="#1E2A1C" stroke-width="2"/>
+    <rect x="27" y="19" width="30" height="7" fill="#1E2A1C" opacity=".18"/>
+    <rect x="16" y="24" width="52" height="80" rx="9" fill="${c}" opacity=".5" stroke="#1E2A1C" stroke-width="2"/>
+    <rect x="21" y="48" width="42" height="33" rx="3" fill="#F7F1E1" stroke="#1E2A1C" stroke-width="1.6"/>
+    <rect x="26" y="56" width="32" height="3.4" rx="1.7" fill="#1E2A1C" opacity=".55"/>
+    <rect x="26" y="64" width="22" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>
+    <rect x="26" y="71" width="27" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>`,
+  bolsa: c => `
+    <rect x="17" y="19" width="50" height="11" rx="2.5" fill="#1E2A1C" opacity=".22"/>
+    <path d="M18 29h48l4 75H14z" fill="${c}" opacity=".62" stroke="#1E2A1C" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M24 29v75M60 29v75" stroke="#1E2A1C" stroke-width="1.1" opacity=".2"/>
+    <rect x="25" y="50" width="34" height="33" rx="3" fill="#F7F1E1" stroke="#1E2A1C" stroke-width="1.6"/>
+    <rect x="30" y="58" width="24" height="3.4" rx="1.7" fill="#1E2A1C" opacity=".55"/>
+    <rect x="30" y="66" width="17" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>
+    <rect x="30" y="73" width="21" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>`,
+  pote: c => `
+    <rect x="13" y="20" width="58" height="14" rx="4" fill="${c}" stroke="#1E2A1C" stroke-width="2"/>
+    <path d="M18 33h48l-5 71H23z" fill="${c}" opacity=".5" stroke="#1E2A1C" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="24" y="50" width="36" height="34" rx="3" fill="#F7F1E1" stroke="#1E2A1C" stroke-width="1.6"/>
+    <rect x="29" y="58" width="26" height="3.6" rx="1.8" fill="#1E2A1C" opacity=".55"/>
+    <rect x="29" y="67" width="18" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>
+    <rect x="29" y="74" width="23" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>`,
+  paquete: c => `
+    <path d="M19 22h46l-3 8H22z" fill="#1E2A1C" opacity=".22"/>
+    <rect x="19" y="29" width="46" height="75" rx="4" fill="${c}" opacity=".6" stroke="#1E2A1C" stroke-width="2"/>
+    <rect x="26" y="48" width="32" height="36" rx="3" fill="#F7F1E1" stroke="#1E2A1C" stroke-width="1.6"/>
+    <rect x="31" y="56" width="22" height="3.4" rx="1.7" fill="#1E2A1C" opacity=".55"/>
+    <rect x="31" y="64" width="15" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>
+    <rect x="31" y="71" width="19" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>`,
+  botella: c => `
+    <rect x="37" y="8" width="10" height="9" rx="2" fill="#1E2A1C" opacity=".35"/>
+    <path d="M25 30l17-14 17 14z" fill="${c}" stroke="#1E2A1C" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="25" y="29" width="34" height="75" rx="3" fill="${c}" opacity=".55" stroke="#1E2A1C" stroke-width="2"/>
+    <rect x="29" y="50" width="26" height="34" rx="3" fill="#F7F1E1" stroke="#1E2A1C" stroke-width="1.6"/>
+    <rect x="33" y="58" width="18" height="3.4" rx="1.7" fill="#1E2A1C" opacity=".55"/>
+    <rect x="33" y="66" width="13" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>
+    <rect x="33" y="73" width="16" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>`,
+  caja: c => `
+    <rect x="14" y="26" width="56" height="11" rx="2.5" fill="#1E2A1C" opacity=".22"/>
+    <rect x="14" y="35" width="56" height="69" rx="4" fill="${c}" opacity=".58" stroke="#1E2A1C" stroke-width="2"/>
+    <rect x="23" y="52" width="38" height="34" rx="3" fill="#F7F1E1" stroke="#1E2A1C" stroke-width="1.6"/>
+    <rect x="28" y="60" width="28" height="3.6" rx="1.8" fill="#1E2A1C" opacity=".55"/>
+    <rect x="28" y="69" width="19" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>
+    <rect x="28" y="76" width="24" height="3" rx="1.5" fill="#1E2A1C" opacity=".3"/>`
+};
+
+function dibujo(p){
+  return `<svg viewBox="0 0 84 112" role="img" aria-label="${p.nom}">
+    <ellipse cx="42" cy="105" rx="27" ry="3.4" fill="#1E2A1C" opacity=".16"/>
+    ${FORMAS[p.forma](tonoDe(p))}
+  </svg>`;
+}
+
+/* ============================================================
+   Estado
+   ============================================================ */
+const carrito = new Map();          // id -> cantidad
+let rubro = 'todo';
+let busqueda = '';
+let entrega = 'envio';
+
+const plata = n => '$' + n.toLocaleString('es-AR');
+const el = id => document.getElementById(id);
+
+function visibles(){
+  const t = busqueda.trim().toLowerCase();
+  return PRODUCTOS.filter(p => {
+    const enRubro = rubro === 'todo' || p.cats.includes(rubro);
+    const enBusca = !t || (p.nom + ' ' + p.det).toLowerCase().includes(t);
+    return enRubro && enBusca;
+  });
+}
+
+function subtotal(){
+  let s = 0;
+  carrito.forEach((cant, id) => { s += PRODUCTOS.find(p => p.id === id).precio * cant; });
+  return s;
+}
+function unidades(){
+  let u = 0;
+  carrito.forEach(c => u += c);
+  return u;
+}
+const hayCongelados = () => [...carrito.keys()].some(id => PRODUCTOS.find(p => p.id === id).cats.includes('congelados'));
+
+function notaFrio(){
+  if (!hayCongelados()) return '';
+  return `<p class="nota-frio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>
+    </svg>
+    ${entrega === 'retiro' ? 'Los congelados te los entregamos en bolsa térmica.' : 'Los congelados viajan en conservadora hasta tu casa.'}
+  </p>`;
+}
+
+function costoEnvio(){
+  if (entrega === 'retiro') return 0;
+  return subtotal() >= ENVIO_GRATIS ? 0 : ENVIO;
+}
+
+/* ============================================================
+   Catálogo
+   ============================================================ */
+function pintarChips(){
+  el('chips').innerHTML = RUBROS.map(r =>
+    `<button class="chip" data-rubro="${r.id}" aria-pressed="${r.id === rubro}">${r.nom}</button>`
+  ).join('');
+}
+
+function pintarCatalogo(){
+  const lista = visibles();
+  const cont = el('grilla');
+
+  el('titulo').textContent = RUBROS.find(r => r.id === rubro).nom;
+  el('conteo').textContent = lista.length === 1 ? '1 producto' : lista.length + ' productos';
+  el('sinDatos').hidden = lista.length > 0;
+
+  cont.innerHTML = lista.map(p => {
+    const cant = carrito.get(p.id) || 0;
+    const tags = [];
+    if (p.antes) tags.push('<span class="marca-tag oferta">Oferta</span>');
+    if (p.cats.includes('sintacc')) tags.push('<span class="marca-tag">Sin TACC</span>');
+    // el rubro de la tarjeta ya dice "Congelados"; el sello solo hace falta en los otros rubros
+    if (p.cats.includes('congelados') && p.cats[0] !== 'congelados') tags.push('<span class="marca-tag frio">Congelado</span>');
+
+    const accion = cant > 0
+      ? `<div class="paso">
+           <button data-menos="${p.id}" aria-label="Quitar uno de ${p.nom}">−</button>
+           <span class="cant">${cant}</span>
+           <button data-mas="${p.id}" aria-label="Agregar otro de ${p.nom}">+</button>
+         </div>`
+      : `<button class="agregar" data-mas="${p.id}">Agregar</button>`;
+
+    return `<article class="tarjeta${cant > 0 ? ' puesto' : ''}">
+      <div class="lamina">
+        <div class="marcas">${tags.join('')}</div>
+        ${dibujo(p)}
+      </div>
+      <div class="cuerpo">
+        <p class="rubro">${RUBROS.find(r => r.id === p.cats[0]).nom}</p>
+        <h3 class="nombre">${p.nom}</h3>
+        <p class="detalle">${p.det}</p>
+        <div class="ticket">
+          ${p.antes ? `<span class="ticket-antes">${plata(p.antes)}</span>` : ''}
+          <div class="ticket-fila">
+            <span class="ticket-peso">${p.peso}</span>
+            <span class="ticket-guia"></span>
+            <span class="ticket-precio">${plata(p.precio)}</span>
+          </div>
+        </div>
+        ${accion}
+      </div>
+    </article>`;
+  }).join('');
+}
+
+/* ============================================================
+   Remito
+   ============================================================ */
+function pintarRemito(){
+  const cuerpo = el('remitoCuerpo');
+  const items = [...carrito.entries()];
+
+  if (!items.length){
+    el('remitoPie').hidden = true;
+    cuerpo.innerHTML = `<div class="remito-vacio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
+      </svg>
+      <b>Todavía no elegiste nada</b>
+      <p>Agregá productos del catálogo y armá tu pedido acá.</p>
+    </div>`;
+    return;
+  }
+
+  el('remitoPie').hidden = false;
+
+  const renglones = items.map(([id, cant]) => {
+    const p = PRODUCTOS.find(x => x.id === id);
+    return `<div class="renglon">
+      <div class="renglon-lam">${dibujo(p)}</div>
+      <div>
+        <p class="renglon-nom">${p.nom}</p>
+        <p class="renglon-uni">${p.peso} · ${plata(p.precio)} c/u</p>
+      </div>
+      <div class="renglon-der">
+        <span class="renglon-tot">${plata(p.precio * cant)}</span>
+        <div class="paso-min">
+          <button data-menos="${id}" aria-label="Quitar uno de ${p.nom}">−</button>
+          <span class="cant">${cant}</span>
+          <button data-mas="${id}" aria-label="Agregar otro de ${p.nom}">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const sub = subtotal();
+  const opciones = `<div class="entrega">
+    <p class="entrega-tit">Cómo lo recibís</p>
+    <div class="entrega-ops">
+      <label class="op${entrega === 'envio' ? ' elegida' : ''}">
+        <input type="radio" name="entrega" value="envio" ${entrega === 'envio' ? 'checked' : ''}>
+        <span class="op-txt">Envío a domicilio<small>Cañuelas y alrededores, en el día</small></span>
+        <span class="op-costo">${sub >= ENVIO_GRATIS ? 'Gratis' : plata(ENVIO)}</span>
+      </label>
+      <label class="op${entrega === 'retiro' ? ' elegida' : ''}">
+        <input type="radio" name="entrega" value="retiro" ${entrega === 'retiro' ? 'checked' : ''}>
+        <span class="op-txt">Retiro en el local<small>Leandro N. Alem 1064, de 9 a 20 h</small></span>
+        <span class="op-costo">Gratis</span>
+      </label>
+    </div>
+    ${notaFrio()}
+  </div>`;
+
+  cuerpo.innerHTML = renglones + opciones;
+
+  const envio = costoEnvio();
+  el('sumSubtotal').textContent = plata(sub);
+  el('etiEnvio').textContent = entrega === 'retiro' ? 'Retiro en el local' : 'Envío a domicilio';
+  el('sumEnvio').textContent = envio === 0 ? 'Gratis' : plata(envio);
+  el('filaEnvio').classList.toggle('gratis', envio === 0);
+  el('sumTotal').textContent = plata(sub + envio);
+
+  const resta = ENVIO_GRATIS - sub;
+  const mostrarFalta = entrega === 'envio' && resta > 0;
+  el('falta').hidden = !mostrarFalta;
+  if (mostrarFalta) el('falta').textContent = `Sumá ${plata(resta)} más y el envío te sale gratis`;
+
+  el('wa').href = linkWhatsApp();
+}
+
+function linkWhatsApp(){
+  const sub = subtotal();
+  const envio = costoEnvio();
+
+  const lineas = [...carrito.entries()].map(([id, cant]) => {
+    const p = PRODUCTOS.find(x => x.id === id);
+    return `• ${cant} x ${p.nom} (${p.peso}) — ${plata(p.precio * cant)}`;
+  });
+
+  const texto = [
+    `¡Hola ${TIENDA}! Quiero hacer este pedido:`,
+    '',
+    ...lineas,
+    '',
+    `Subtotal: ${plata(sub)}`,
+    entrega === 'retiro'
+      ? 'Retiro en el local'
+      : `Envío a domicilio: ${envio === 0 ? 'Gratis' : plata(envio)}`,
+    `Total: ${plata(sub + envio)}`,
+    '',
+    entrega === 'retiro' ? '¿A qué hora lo paso a buscar?' : 'Mi dirección es:'
+  ].join('\n');
+
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+}
+
+/* ============================================================
+   Totales visibles fuera del remito
+   ============================================================ */
+function pintarTotales(){
+  const u = unidades();
+  const cuenta = el('cuenta');
+
+  cuenta.hidden = u === 0;
+  if (u > 0 && cuenta.textContent !== String(u)){
+    cuenta.textContent = u;
+    cuenta.classList.remove('pulso');
+    void cuenta.offsetWidth;
+    cuenta.classList.add('pulso');
+  }
+
+  el('movilItems').textContent = u === 1 ? '1 producto' : u + ' productos';
+  el('movilTotal').textContent = plata(subtotal());
+  el('movil').classList.toggle('visible', u > 0 && !el('remito').classList.contains('visible') && el('compra').hidden);
+}
+
+function refrescar(){ pintarCatalogo(); pintarRemito(); pintarTotales(); }
+
+/* ============================================================
+   Compra — 3 pasos y confirmación. Es una demo: no cobra nada.
+   ============================================================ */
+const compra = {
+  paso:1, nombre:'', email:'', tel:'',
+  calle:'', localidad:'', cp:'', notas:'',
+  pago:'transferencia', cuotas:'1',
+  tarNum:'', tarNom:'', tarVto:'', tarCvv:'',
+  errores:{}, recibo:null
+};
+let ultimoPedido = 1041;   // el primero que se confirma es el #1042
+
+const totalCompra = () => subtotal() + costoEnvio();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const PASOS = [{n:1, nom:'Datos'}, {n:2, nom:'Entrega'}, {n:3, nom:'Pago'}];
+
+function campo(id, etiqueta, op){
+  op = op || {};
+  const err = compra.errores[id];
+  return `<div class="campo${op.ancho ? ' campo-ancho' : ''}">
+    <label for="c-${id}">${etiqueta}</label>
+    <input id="c-${id}" name="${id}" type="${op.tipo || 'text'}" value="${esc(compra[id])}"
+      ${op.ph ? `placeholder="${op.ph}"` : ''}
+      ${op.modo ? `inputmode="${op.modo}"` : ''}
+      ${op.max ? `maxlength="${op.max}"` : ''}
+      ${op.auto ? `autocomplete="${op.auto}"` : ''}
+      ${err ? 'aria-invalid="true"' : ''}>
+    ${err ? `<span class="error">${err}</span>` : ''}
+  </div>`;
+}
+
+function opcion(grupo, valor, elegido, titulo, bajada, costo){
+  return `<label class="op${elegido ? ' elegida' : ''}">
+    <input type="radio" name="${grupo}" value="${valor}" ${elegido ? 'checked' : ''}>
+    <span class="op-txt">${titulo}${bajada ? `<small>${bajada}</small>` : ''}</span>
+    ${costo ? `<span class="op-costo">${costo}</span>` : ''}
+  </label>`;
+}
+
+function cuotasDe(total){
+  const ops = [{v:'1', txt:`1 pago de ${plata(total)}`}];
+  if (total >= 50000) ops.push({v:'3', txt:`3 cuotas sin interés de ${plata(Math.round(total / 3))}`});
+  ops.push({v:'6', txt:`6 cuotas de ${plata(Math.round(total * 1.18 / 6))}`});
+  return ops;
+}
+
+function validarPaso(){
+  const e = {};
+  if (compra.paso === 1){
+    if (compra.nombre.trim().length < 3) e.nombre = 'Escribí tu nombre y apellido';
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(compra.email.trim())) e.email = 'Revisá el mail: le falta el @ o el punto';
+    if (compra.tel.replace(/\D/g, '').length < 8) e.tel = 'El teléfono tiene que tener al menos 8 números';
+  }
+  if (compra.paso === 2 && entrega === 'envio'){
+    if (compra.calle.trim().length < 4) e.calle = 'Poné la calle y el número';
+    if (compra.localidad.trim().length < 3) e.localidad = 'Poné la localidad';
+    if (!/^\d{4}$/.test(compra.cp.trim())) e.cp = 'El código postal tiene 4 números';
+  }
+  if (compra.paso === 3 && compra.pago === 'tarjeta'){
+    if (compra.tarNum.replace(/\D/g, '').length !== 16) e.tarNum = 'La tarjeta tiene 16 números';
+    if (compra.tarNom.trim().length < 3) e.tarNom = 'Tal como figura en la tarjeta';
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(compra.tarVto.trim())) e.tarVto = 'Usá MM/AA, por ejemplo 09/28';
+    if (!/^\d{3,4}$/.test(compra.tarCvv.trim())) e.tarCvv = 'Son los 3 números de atrás';
+  }
+  compra.errores = e;
+  return !Object.keys(e).length;
+}
+
+function botonAlias(){
+  return `<div class="alias">
+    <span class="alias-eti">Alias para transferencias</span>
+    <button type="button" class="alias-btn" data-copiar="${ALIAS}">
+      <span class="alias-txt">${ALIAS}</span>
+      <span class="alias-accion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>
+        </svg>
+        Copiar
+      </span>
+    </button>
+  </div>`;
+}
+
+function pintarPasos(){
+  const cont = el('pasos');
+  cont.classList.toggle('visible', compra.paso <= 3);
+  cont.innerHTML = PASOS.map(p => `<li class="${p.n === compra.paso ? 'activo' : p.n < compra.paso ? 'hecho' : ''}">
+    <span class="bolita">${p.n < compra.paso ? '✓' : p.n}</span><span class="paso-txt">${p.nom}</span>
+  </li>`).join('');
+}
+
+function pintarPanel(){
+  const total = totalCompra();
+  let html = '';
+
+  if (compra.paso === 1){
+    html = `<h2>Tus datos</h2>
+      <p class="compra-intro">Los usamos para avisarte cuando el pedido sale para tu casa.</p>
+      <div class="campos campos-2">
+        ${campo('nombre', 'Nombre y apellido', {ancho:true, ph:'Julieta Gómez', auto:'name'})}
+        ${campo('email', 'Mail', {tipo:'email', ph:'julieta@mail.com', auto:'email'})}
+        ${campo('tel', 'Teléfono', {tipo:'tel', ph:'11 5555-5555', modo:'tel', auto:'tel'})}
+      </div>
+      <div class="compra-acciones">
+        <button class="btn-seguir" data-ir="1">Continuar</button>
+      </div>`;
+  }
+
+  if (compra.paso === 2){
+    const sub = subtotal();
+    html = `<h2>Cómo lo recibís</h2>
+      <p class="compra-intro">Entregamos en el día en Cañuelas y alrededores.</p>
+      <div class="entrega-ops">
+        ${opcion('entrega', 'envio', entrega === 'envio', 'Envío a domicilio', 'Hoy mismo si comprás antes de las 17 h', sub >= ENVIO_GRATIS ? 'Gratis' : plata(ENVIO))}
+        ${opcion('entrega', 'retiro', entrega === 'retiro', 'Retiro en el local', 'Leandro N. Alem 1064, de 9 a 20 h', 'Gratis')}
+      </div>
+      ${notaFrio()}
+      ${entrega === 'envio' ? `<div class="grupo">
+        <p class="grupo-tit">Dirección de entrega</p>
+        <div class="campos campos-2">
+          ${campo('calle', 'Calle y número', {ancho:true, ph:'Rivadavia 350', auto:'street-address'})}
+          ${campo('localidad', 'Localidad', {ph:'Cañuelas'})}
+          ${campo('cp', 'Código postal', {ph:'1814', modo:'numeric', max:4})}
+          ${campo('notas', 'Referencias (opcional)', {ancho:true, ph:'Timbre 2B, portón negro'})}
+        </div>
+      </div>` : ''}
+      <div class="compra-acciones">
+        <button class="btn-atras" data-ir="-1">Volver</button>
+        <button class="btn-seguir" data-ir="1">Continuar</button>
+      </div>`;
+  }
+
+  if (compra.paso === 3){
+    const enEfectivo = entrega === 'retiro' ? 'Al retirar el pedido' : 'Al recibir el pedido';
+    html = `<h2>Cómo pagás</h2>
+      <p class="compra-intro">Elegí el medio de pago para cerrar la compra.</p>
+      <div class="entrega-ops">
+        ${opcion('pago', 'transferencia', compra.pago === 'transferencia', 'Transferencia bancaria', 'Te damos el alias al confirmar')}
+        ${opcion('pago', 'tarjeta', compra.pago === 'tarjeta', 'Débito o crédito', 'Visa, Mastercard y Cabal')}
+        ${opcion('pago', 'efectivo', compra.pago === 'efectivo', 'Efectivo', enEfectivo)}
+      </div>
+      ${compra.pago === 'transferencia' ? botonAlias() : ''}
+      ${compra.pago === 'tarjeta' ? `<div class="grupo">
+        <p class="grupo-tit">Datos de la tarjeta</p>
+        <div class="campos campos-2">
+          ${campo('tarNum', 'Número', {ancho:true, ph:'4509 9535 6623 3704', modo:'numeric', max:19})}
+          ${campo('tarNom', 'Titular', {ancho:true, ph:'JULIETA GOMEZ'})}
+          ${campo('tarVto', 'Vencimiento', {ph:'09/28', max:5})}
+          ${campo('tarCvv', 'Código', {ph:'123', modo:'numeric', max:4})}
+          <div class="campo campo-ancho">
+            <label for="c-cuotas">Cuotas</label>
+            <select id="c-cuotas" name="cuotas">
+              ${cuotasDe(total).map(o => `<option value="${o.v}" ${compra.cuotas === o.v ? 'selected' : ''}>${o.txt}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>` : ''}
+      <div class="compra-acciones">
+        <button class="btn-atras" data-ir="-1">Volver</button>
+        <button class="btn-seguir" data-ir="1">Confirmar compra</button>
+      </div>`;
+  }
+
+  if (compra.paso === 4){
+    const r = compra.recibo;
+    html = `<div class="listo">
+      <div class="listo-tilde">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+      </div>
+      <h2>Compra confirmada</h2>
+      <p class="listo-num">Pedido #${r.numero}</p>
+      <p class="listo-baj">${r.pago === 'transferencia'
+        ? 'Transferí a nuestro alias y mandanos el comprobante por WhatsApp. Preparamos el pedido apenas lo recibimos.'
+        : 'Te mandamos el detalle por mail. Preparamos el pedido y te avisamos cuando sale.'}</p>
+      <div class="listo-datos">
+        <p class="listo-dato"><span>Total</span><b>${plata(r.total)}</b></p>
+        <p class="listo-dato"><span>Pago</span><b>${r.pagoTxt}</b></p>
+        <p class="listo-dato"><span>Entrega</span><b>${r.entregaTxt}</b></p>
+        <p class="listo-dato"><span>A nombre de</span><b>${esc(r.nombre)}</b></p>
+      </div>
+      ${r.pago === 'transferencia' ? botonAlias() : ''}
+      <a class="wa" href="${linkComprobante()}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.94.53 3.75 1.44 5.31L2 22l4.98-1.6a9.8 9.8 0 005.06 1.4h.01c5.43 0 9.84-4.4 9.84-9.84S17.47 2 12.04 2zm5.75 13.9c-.24.68-1.42 1.31-1.95 1.36-.5.05-.96.23-3.24-.68-2.73-1.08-4.46-3.87-4.6-4.05-.13-.18-1.1-1.46-1.1-2.79 0-1.33.7-1.98.94-2.25.25-.27.54-.34.72-.34.18 0 .36 0 .52.01.17.01.39-.06.61.47.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.18-.14.29-.27.45-.14.16-.29.36-.41.48-.14.13-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.04.93 1.92 1.21 2.19 1.35.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.64-.17 1.32z"/>
+        </svg>
+        ${r.pago === 'transferencia' ? 'Mandar el comprobante' : 'Escribirnos por WhatsApp'}
+      </a>
+      <div class="compra-acciones">
+        <button class="btn-atras" id="volverCatalogo" style="flex:1">Volver al catálogo</button>
+      </div>
+    </div>`;
+  }
+
+  el('compraPanel').innerHTML = html;
+}
+
+function pintarResumenCompra(){
+  const cont = el('compraResumen');
+
+  if (compra.paso === 4){
+    const r = compra.recibo;
+    cont.innerHTML = `<h3>Tu pedido</h3>
+      ${r.items.map(i => `<p class="resumen-item"><span>${i.cant} x ${i.nom}</span><b>${plata(i.total)}</b></p>`).join('')}
+      <div class="resumen-total"><span>Pagaste</span><b>${plata(r.total)}</b></div>`;
+    return;
+  }
+
+  const envio = costoEnvio();
+  const items = [...carrito.entries()].map(([id, cant]) => {
+    const p = PRODUCTOS.find(x => x.id === id);
+    return `<p class="resumen-item"><span>${cant} x ${p.nom}</span><b>${plata(p.precio * cant)}</b></p>`;
+  }).join('');
+
+  cont.innerHTML = `<h3>Tu pedido</h3>
+    ${items}
+    <p class="resumen-item"><span>Subtotal</span><b>${plata(subtotal())}</b></p>
+    <p class="resumen-item"><span>${entrega === 'retiro' ? 'Retiro en el local' : 'Envío a domicilio'}</span><b>${envio === 0 ? 'Gratis' : plata(envio)}</b></p>
+    <div class="resumen-total"><span>Total</span><b>${plata(totalCompra())}</b></div>
+    <p class="seguro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>
+      </svg>
+      Demo — no se cobra ningún pago
+    </p>`;
+}
+
+function pintarCompra(){ pintarPasos(); pintarPanel(); pintarResumenCompra(); }
+
+function linkComprobante(){
+  const r = compra.recibo;
+  const texto = [
+    `¡Hola ${TIENDA}! Soy ${r.nombre}.`,
+    `Acabo de hacer el pedido #${r.numero} por la web, por ${plata(r.total)}.`,
+    r.pago === 'transferencia' ? `Te paso el comprobante de la transferencia al alias ${ALIAS}.` : 'Quería confirmarlo con ustedes.'
+  ].join('\n');
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+}
+
+function confirmarCompra(){
+  const pagoTxt = compra.pago === 'transferencia' ? `Transferencia al alias ${ALIAS}`
+    : compra.pago === 'tarjeta' ? `Tarjeta terminada en ${compra.tarNum.replace(/\D/g, '').slice(-4)}, ${compra.cuotas === '1' ? '1 pago' : compra.cuotas + ' cuotas'}`
+    : entrega === 'retiro' ? 'Efectivo al retirar' : 'Efectivo al recibir';
+
+  compra.recibo = {
+    numero: ++ultimoPedido,
+    total: totalCompra(),
+    nombre: compra.nombre.trim(),
+    pago: compra.pago,
+    pagoTxt,
+    entregaTxt: entrega === 'retiro' ? 'Retiro en Leandro N. Alem 1064' : `Envío a ${compra.calle.trim()}, ${compra.localidad.trim()}`,
+    items: [...carrito.entries()].map(([id, cant]) => {
+      const p = PRODUCTOS.find(x => x.id === id);
+      return {nom:p.nom, cant, total:p.precio * cant};
+    })
+  };
+
+  compra.paso = 4;
+  carrito.clear();
+  refrescar();
+  pintarCompra();
+  el('compra').scrollTop = 0;
+}
+
+function abrirCompra(abrir){
+  el('compra').hidden = !abrir;
+  document.body.classList.toggle('abierto', abrir);
+  if (abrir){
+    abrirRemito(false);
+    compra.paso = 1;
+    compra.errores = {};
+    compra.recibo = null;
+    pintarCompra();
+    el('compra').scrollTop = 0;
+  }
+  pintarTotales();
+}
+
+async function copiarAlias(boton){
+  const texto = boton.dataset.copiar;
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch {
+    // en file:// y en navegadores viejos el portapapeles moderno no está disponible
+    const caja = document.createElement('textarea');
+    caja.value = texto;
+    caja.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(caja);
+    caja.select();
+    document.execCommand('copy');
+    caja.remove();
+  }
+  const accion = boton.querySelector('.alias-accion');
+  const antes = accion.innerHTML;
+  boton.classList.add('copiado');
+  accion.textContent = 'Copiado';
+  setTimeout(() => { accion.innerHTML = antes; boton.classList.remove('copiado'); }, 1800);
+}
+
+/* ============================================================
+   Acciones
+   ============================================================ */
+function sumar(id, delta){
+  const cant = (carrito.get(id) || 0) + delta;
+  if (cant <= 0) carrito.delete(id); else carrito.set(id, cant);
+  refrescar();
+}
+
+function abrirRemito(abrir){
+  el('remito').classList.toggle('visible', abrir);
+  el('remito').setAttribute('aria-hidden', String(!abrir));
+  el('velo').classList.toggle('visible', abrir);
+  document.body.classList.toggle('abierto', abrir);
+  pintarTotales();
+  if (abrir) el('cerrar').focus();
+}
+
+document.addEventListener('click', e => {
+  const mas = e.target.closest('[data-mas]');
+  if (mas) return sumar(Number(mas.dataset.mas), 1);
+
+  const menos = e.target.closest('[data-menos]');
+  if (menos) return sumar(Number(menos.dataset.menos), -1);
+
+  const chip = e.target.closest('[data-rubro]');
+  if (chip){
+    rubro = chip.dataset.rubro;
+    pintarChips();
+    pintarCatalogo();
+    document.querySelector('.catalogo').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+
+  const copiar = e.target.closest('[data-copiar]');
+  if (copiar) return copiarAlias(copiar);
+
+  const ir = e.target.closest('[data-ir]');
+  if (ir){
+    if (Number(ir.dataset.ir) < 0){
+      compra.paso--;
+      compra.errores = {};
+    } else {
+      if (!validarPaso()){
+        pintarPanel();
+        const malo = el('compraPanel').querySelector('[aria-invalid="true"]');
+        if (malo) malo.focus();
+        return;
+      }
+      if (compra.paso === 3) return confirmarCompra();
+      compra.paso++;
+    }
+    pintarCompra();
+    el('compra').scrollTop = 0;
+    return;
+  }
+
+  if (e.target.closest('#irComprar')) return abrirCompra(true);
+  if (e.target.closest('#compraCerrar') || e.target.closest('#volverCatalogo')) return abrirCompra(false);
+  if (e.target.closest('#abrir') || e.target.closest('#abrirMovil')) return abrirRemito(true);
+  if (e.target.closest('#cerrar') || e.target.closest('#velo')) return abrirRemito(false);
+  if (e.target.closest('#wa')) setTimeout(() => abrirRemito(false), 250);
+});
+
+document.addEventListener('input', e => {
+  const f = e.target.closest('#compraPanel [name]');
+  if (f) compra[f.name] = f.value;
+});
+
+document.addEventListener('change', e => {
+  if (e.target.name === 'entrega'){
+    entrega = e.target.value;
+    pintarRemito();
+    pintarTotales();
+    if (!el('compra').hidden) pintarCompra();
+  }
+  if (e.target.name === 'pago'){
+    compra.pago = e.target.value;
+    compra.errores = {};
+    pintarPanel();
+  }
+  if (e.target.name === 'cuotas') compra.cuotas = e.target.value;
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!el('compra').hidden) return abrirCompra(false);
+  if (el('remito').classList.contains('visible')) abrirRemito(false);
+});
+
+el('q').addEventListener('input', e => {
+  busqueda = e.target.value;
+  pintarCatalogo();
+});
+
+/* la barra de categorías se pega justo debajo de la cabecera */
+function medirCabecera(){
+  document.documentElement.style.setProperty('--alto-cab', el('cab').offsetHeight + 'px');
+}
+window.addEventListener('resize', medirCabecera);
+
+/* estante de la portada */
+el('estante').innerHTML = [PRODUCTOS[0], PRODUCTOS[6], PRODUCTOS[17], PRODUCTOS[22]]
+  .map(p => dibujo(p)).join('');
+
+pintarChips();
+refrescar();
+medirCabecera();
+</script>
