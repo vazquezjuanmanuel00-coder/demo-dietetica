@@ -189,11 +189,11 @@ a{color:inherit}
 .paso button:hover{background:rgba(76,122,46,.1)}
 .paso .cant{text-align:center;font-family:var(--mono);font-size:13px}
 
-.lamina.con-foto{padding:0;aspect-ratio:1/1;overflow:hidden;background:#E3D5B7}
-.lamina.con-foto .foto{width:100%;height:100%;object-fit:cover;max-width:none}
-.lamina.con-foto::after{display:none}
-.renglon-lam.con-foto{padding:0;overflow:hidden}
-.renglon-lam .foto{width:46px;height:46px;object-fit:cover;max-width:none}
+.lamina .foto{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transition:opacity .25s ease;pointer-events:none;z-index:1}
+.lamina.con-foto{cursor:zoom-in}
+.lamina .marcas{z-index:2}
+@media (hover:hover){ .tarjeta:hover .lamina .foto{opacity:1} }
+.lamina.ver-foto .foto{opacity:1}
 .marca-tag.agotado{background:var(--tinta);border-color:var(--tinta);color:var(--kraft)}
 .tarjeta.sin-stock .lamina{filter:grayscale(.7);opacity:.75}
 .agregar[disabled]{background:var(--tinta-15);color:var(--tinta-45);cursor:not-allowed}
@@ -862,9 +862,10 @@ function pintarCatalogo(){
         : `<button class="agregar" data-mas="${p.id}">Agregar</button>`;
 
     return `<article class="tarjeta${cant > 0 ? ' puesto' : ''}${agotado(p) ? ' sin-stock' : ''}">
-      <div class="lamina${p.foto ? ' con-foto' : ''}">
+      <div class="lamina${p.foto ? ' con-foto' : ''}"${p.foto ? ` data-foto="${p.id}" title="Ver foto"` : ''}>
         <div class="marcas">${tags.join('')}</div>
-        ${p.foto ? foto(p, i < 8) : dibujo(p)}
+        ${dibujo(p)}
+        ${p.foto ? foto(p, i < 8) : ''}
       </div>
       <div class="cuerpo">
         <p class="rubro">${nomRubro(p.cats[0])}</p>
@@ -908,7 +909,7 @@ function pintarRemito(){
   const renglones = items.map(([id, cant]) => {
     const p = PRODUCTOS.find(x => x.id === id);
     return `<div class="renglon">
-      <div class="renglon-lam${p.foto ? ' con-foto' : ''}">${p.foto ? foto(p) : dibujo(p)}</div>
+      <div class="renglon-lam">${dibujo(p)}</div>
       <div>
         <p class="renglon-nom">${p.nom}</p>
         <p class="renglon-uni">${p.peso ? p.peso + ' · ' : ''}${p.precio ? plata(p.precio) + ' c/u' : 'Precio a consultar'}</p>
@@ -1332,6 +1333,9 @@ document.addEventListener('click', e => {
 
   const menos = e.target.closest('[data-menos]');
   if (menos) return sumar(Number(menos.dataset.menos), -1);
+
+  const lam = e.target.closest('[data-foto]');
+  if (lam && !matchMedia('(hover:hover)').matches){ lam.classList.toggle('ver-foto'); return; }
 
   const chip = e.target.closest('[data-rubro]');
   if (chip){
