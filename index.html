@@ -1058,7 +1058,6 @@ function validarPaso(){
   const e = {};
   if (compra.paso === 1){
     if (compra.nombre.trim().length < 3) e.nombre = 'Escribí tu nombre y apellido';
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(compra.email.trim())) e.email = 'Revisá el mail: le falta el @ o el punto';
     if (compra.tel.replace(/\D/g, '').length < 8) e.tel = 'El teléfono tiene que tener al menos 8 números';
   }
   if (compra.paso === 2 && entrega === 'envio'){
@@ -1105,10 +1104,9 @@ function pintarPanel(){
 
   if (compra.paso === 1){
     html = `<h2>Tus datos</h2>
-      <p class="compra-intro">Los usamos para avisarte cuando el pedido sale para tu casa.</p>
+      <p class="compra-intro">Los usamos para coordinar la entrega por WhatsApp.</p>
       <div class="campos campos-2">
         ${campo('nombre', 'Nombre y apellido', {ancho:true, ph:'Julieta Gómez', auto:'name'})}
-        ${campo('email', 'Mail', {tipo:'email', ph:'julieta@mail.com', auto:'email'})}
         ${campo('tel', 'Teléfono', {tipo:'tel', ph:'11 5555-5555', modo:'tel', auto:'tel'})}
       </div>
       <div class="compra-acciones">
@@ -1166,7 +1164,7 @@ function pintarPanel(){
       </div>` : ''}
       <div class="compra-acciones">
         <button class="btn-atras" data-ir="-1">Volver</button>
-        <button class="btn-seguir" data-ir="1">Confirmar compra</button>
+        <button class="btn-seguir" data-ir="1">Enviar pedido por WhatsApp</button>
       </div>`;
   }
 
@@ -1176,11 +1174,8 @@ function pintarPanel(){
       <div class="listo-tilde">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
       </div>
-      <h2>Compra confirmada</h2>
-      <p class="listo-num">Pedido #${r.numero}</p>
-      <p class="listo-baj">${r.pago === 'transferencia'
-        ? 'Transferí a nuestro alias y mandanos el comprobante por WhatsApp. Preparamos el pedido apenas lo recibimos.'
-        : 'Te mandamos el detalle por mail. Preparamos el pedido y te avisamos cuando sale.'}</p>
+      <h2>¡Falta un paso!</h2>
+      <p class="listo-baj">Se abrió WhatsApp con tu pedido escrito. <b>Tocá enviar</b> para que nos llegue: recién ahí lo recibimos y te confirmamos.${r.pago === 'transferencia' ? ' Después mandanos el comprobante de la transferencia por el mismo chat.' : ''}</p>
       <div class="listo-datos">
         <p class="listo-dato"><span>Total</span><b>${plata(r.total)}</b></p>
         <p class="listo-dato"><span>Pago</span><b>${r.pagoTxt}</b></p>
@@ -1188,11 +1183,11 @@ function pintarPanel(){
         <p class="listo-dato"><span>A nombre de</span><b>${esc(r.nombre)}</b></p>
       </div>
       ${r.pago === 'transferencia' ? botonAlias() : ''}
-      <a class="wa" href="${linkComprobante()}" target="_blank" rel="noopener">
+      <a class="wa" href="${linkPedido()}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.94.53 3.75 1.44 5.31L2 22l4.98-1.6a9.8 9.8 0 005.06 1.4h.01c5.43 0 9.84-4.4 9.84-9.84S17.47 2 12.04 2zm5.75 13.9c-.24.68-1.42 1.31-1.95 1.36-.5.05-.96.23-3.24-.68-2.73-1.08-4.46-3.87-4.6-4.05-.13-.18-1.1-1.46-1.1-2.79 0-1.33.7-1.98.94-2.25.25-.27.54-.34.72-.34.18 0 .36 0 .52.01.17.01.39-.06.61.47.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.18-.14.29-.27.45-.14.16-.29.36-.41.48-.14.13-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.04.93 1.92 1.21 2.19 1.35.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.64-.17 1.32z"/>
         </svg>
-        ${r.pago === 'transferencia' ? 'Mandar el comprobante' : 'Escribirnos por WhatsApp'}
+        Abrir WhatsApp de nuevo
       </a>
       <div class="compra-acciones">
         <button class="btn-atras" id="volverCatalogo" style="flex:1">Volver al catálogo</button>
@@ -1210,7 +1205,7 @@ function pintarResumenCompra(){
     const r = compra.recibo;
     cont.innerHTML = `<h3>Tu pedido</h3>
       ${r.items.map(i => `<p class="resumen-item"><span>${i.cant} x ${i.nom}</span><b>${plata(i.total)}</b></p>`).join('')}
-      <div class="resumen-total"><span>Pagaste</span><b>${plata(r.total)}</b></div>`;
+      <div class="resumen-total"><span>Total</span><b>${plata(r.total)}</b></div>`;
     return;
   }
 
@@ -1229,18 +1224,27 @@ function pintarResumenCompra(){
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>
       </svg>
-      Demo — no se cobra ningún pago
+      El pedido se confirma por WhatsApp
     </p>`;
 }
 
 function pintarCompra(){ pintarPasos(); pintarPanel(); pintarResumenCompra(); }
 
-function linkComprobante(){
+function linkPedido(){
   const r = compra.recibo;
   const texto = [
-    `¡Hola ${TIENDA}! Soy ${r.nombre}.`,
-    `Acabo de hacer el pedido #${r.numero} por la web, por ${plata(r.total)}.`,
-    r.pago === 'transferencia' ? `Te paso el comprobante de la transferencia al alias ${ALIAS}.` : 'Quería confirmarlo con ustedes.'
+    `¡Hola ${TIENDA}! Quiero hacer este pedido:`,
+    '',
+    ...r.lineas,
+    '',
+    `Subtotal: ${plata(r.subtotal)}`,
+    r.entrega === 'retiro' ? 'Retiro en el local' : `Envío: ${r.envio === 0 ? 'Gratis' : plata(r.envio)}`,
+    `Total: ${plata(r.total)}${r.consultar ? ' (más los productos a consultar)' : ''}`,
+    '',
+    `Nombre: ${r.nombre}`,
+    `Teléfono: ${r.tel}`,
+    r.entrega === 'retiro' ? 'Entrega: retiro en el local' : `Entrega: ${r.direccion}`,
+    `Pago: ${r.pagoTxt}`
   ].join('\n');
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
 }
@@ -1250,9 +1254,20 @@ function confirmarCompra(){
     : compra.pago === 'tarjeta' ? `Tarjeta terminada en ${compra.tarNum.replace(/\D/g, '').slice(-4)}, ${compra.cuotas === '1' ? '1 pago' : compra.cuotas + ' cuotas'}`
     : entrega === 'retiro' ? 'Efectivo al retirar' : 'Efectivo al recibir';
 
+  const dir = [compra.calle.trim(), compra.localidad.trim(), compra.cp.trim() && `CP ${compra.cp.trim()}`].filter(Boolean).join(', ')
+    + (compra.notas.trim() ? ` (${compra.notas.trim()})` : '');
   compra.recibo = {
-    numero: ++ultimoPedido,
     total: totalCompra(),
+    subtotal: subtotal(),
+    envio: costoEnvio(),
+    entrega,
+    direccion: dir,
+    tel: compra.tel.trim(),
+    consultar: hayConsultar(),
+    lineas: [...carrito.entries()].map(([id, cant]) => {
+      const p = PRODUCTOS.find(x => x.id === id);
+      return `• ${cant} x ${p.nom}${p.peso ? ` (${p.peso})` : ''} — ${p.precio ? plata(p.precio * cant) : 'precio a consultar'}`;
+    }),
     nombre: compra.nombre.trim(),
     pago: compra.pago,
     pagoTxt,
@@ -1262,6 +1277,10 @@ function confirmarCompra(){
       return {nom:p.nom, cant, total:precioDe(p) * cant};
     })
   };
+
+  const link = linkPedido();
+  const ventana = window.open(link, '_blank');
+  if (!ventana) setTimeout(() => { location.href = link; }, 300);
 
   compra.paso = 4;
   carrito.clear();
