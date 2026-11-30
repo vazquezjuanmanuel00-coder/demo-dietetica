@@ -556,8 +556,7 @@ a{color:inherit}
       <h3>Cómo pagás</h3>
       <ul>
         <li>Efectivo al recibir o retirar</li>
-        <li>Débito y crédito</li>
-        <li>3 cuotas sin interés desde $50.000</li>
+        <li>Transferencia</li>
       </ul>
       <div class="alias">
         <span class="alias-eti">Alias para transferencias</span>
@@ -1147,7 +1146,6 @@ function pintarPanel(){
       <p class="compra-intro">Elegí el medio de pago para cerrar la compra.</p>
       <div class="entrega-ops">
         ${opcion('pago', 'transferencia', compra.pago === 'transferencia', 'Transferencia bancaria', 'Te damos el alias al confirmar')}
-        ${opcion('pago', 'tarjeta', compra.pago === 'tarjeta', 'Débito o crédito', 'Visa, Mastercard y Cabal')}
         ${opcion('pago', 'efectivo', compra.pago === 'efectivo', 'Efectivo', enEfectivo)}
       </div>
       ${compra.pago === 'transferencia' ? botonAlias() : ''}
