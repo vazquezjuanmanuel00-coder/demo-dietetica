@@ -206,6 +206,9 @@ a{color:inherit}
 .wa-flota svg{width:32px;height:32px}
 .wa-flota.subida{bottom:calc(84px + env(safe-area-inset-bottom))}
 .wa-flota[hidden]{display:none}
+.pesos{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px}
+.pesos button{padding:7px 4px;border-radius:7px;border:1px solid var(--tinta-15);background:var(--blanco);font-family:var(--display);font-size:14px;letter-spacing:.03em;color:var(--tinta-70)}
+.pesos button[aria-pressed="true"]{background:var(--brote);border-color:var(--brote);color:#fff}
 .sin-datos{text-align:center;padding:44px 12px;color:var(--tinta-70)}
 .sin-datos b{display:block;font-family:var(--display);font-size:22px;margin-bottom:5px;color:var(--tinta)}
 
@@ -785,7 +788,30 @@ function dibujo(p){
 /* ============================================================
    Estado
    ============================================================ */
-const carrito = new Map();          // id -> cantidad
+const carrito = new Map();          // 'id:opcion' -> cantidad
+const elegida = new Map();          // id -> opción elegida en la tarjeta ('kg' o 'medio')
+
+/* cada producto se vende en una o más opciones: 1 kg y ½ kg, o la presentación única */
+function opcionesDe(p){
+  if (p.kilo || p.medio){
+    return [{k:'kg', nom:'1 kg', precio:p.kilo}, {k:'medio', nom:'½ kg', precio:p.medio}].filter(o => o.precio);
+  }
+  return [{k:'u', nom:p.peso || '', precio:p.precio}];
+}
+function opcionElegida(p){
+  const ops = opcionesDe(p);
+  return ops.find(o => o.k === elegida.get(p.id)) || ops[0];
+}
+const clave = (p, o) => `${p.id}:${o.k}`;
+function renglon(cl){
+  const [id, k] = cl.split(':');
+  const p = PRODUCTOS.find(x => x.id === Number(id));
+  if (!p) return null;
+  const o = opcionesDe(p).find(x => x.k === k);
+  return o ? {p, o} : null;
+}
+const renglones = () => [...carrito.entries()].map(([cl, cant]) => ({cl, cant, ...renglon(cl)})).filter(r => r.p);
+const lineaPedido = r => `• ${r.cant} x ${r.p.nom}${r.o.nom ? ` (${r.o.nom})` : ''} — ${r.o.precio ? plata(r.o.precio * r.cant) : 'precio a consultar'}`;
 let rubro = 'todo';
 let busqueda = '';
 let entrega = 'envio';
@@ -808,7 +834,7 @@ function visibles(){
 
 function subtotal(){
   let s = 0;
-  carrito.forEach((cant, id) => { const p = PRODUCTOS.find(p => p.id === id); if (p) s += precioDe(p) * cant; });
+  renglones().forEach(r => { s += (r.o.precio || 0) * r.cant; });
   return s;
 }
 function unidades(){
@@ -816,7 +842,7 @@ function unidades(){
   carrito.forEach(c => u += c);
   return u;
 }
-const hayCongelados = () => [...carrito.keys()].some(id => (PRODUCTOS.find(p => p.id === id) || {cats:[]}).cats.includes('congelados'));
+const hayCongelados = () => renglones().some(r => r.p.cats.includes('congelados'));
 
 function notaFrio(){
   if (!hayCongelados()) return '';
@@ -828,7 +854,7 @@ function notaFrio(){
   </p>`;
 }
 
-const hayConsultar = () => [...carrito.keys()].some(id => !(PRODUCTOS.find(p => p.id === id) || {}).precio);
+const hayConsultar = () => renglones().some(r => !r.o.precio);
 
 function costoEnvio(){
   if (entrega === 'retiro') return 0;
@@ -853,7 +879,11 @@ function pintarCatalogo(){
   el('sinDatos').hidden = lista.length > 0;
 
   cont.innerHTML = lista.map((p, i) => {
-    const cant = carrito.get(p.id) || 0;
+    const ops = opcionesDe(p);
+    const o = opcionElegida(p);
+    const cl = clave(p, o);
+    const cant = carrito.get(cl) || 0;
+    const enPedido = ops.some(x => carrito.has(clave(p, x)));
     const tags = [];
     if (agotado(p)) tags.push('<span class="marca-tag agotado">Agotado</span>');
     if (p.antes) tags.push('<span class="marca-tag oferta">Oferta</span>');
@@ -863,15 +893,19 @@ function pintarCatalogo(){
 
     const accion = cant > 0
       ? `<div class="paso">
-           <button data-menos="${p.id}" aria-label="Quitar uno de ${p.nom}">−</button>
+           <button data-menos="${cl}" aria-label="Quitar uno de ${p.nom}">−</button>
            <span class="cant">${cant}</span>
-           <button data-mas="${p.id}" aria-label="Agregar otro de ${p.nom}">+</button>
+           <button data-mas="${cl}" aria-label="Agregar otro de ${p.nom}">+</button>
          </div>`
       : agotado(p)
         ? `<button class="agregar" disabled>Sin stock</button>`
-        : `<button class="agregar" data-mas="${p.id}">Agregar</button>`;
+        : `<button class="agregar" data-mas="${cl}">Agregar</button>`;
+    const selector = ops.length > 1
+      ? `<div class="pesos" role="group" aria-label="Cantidad">${ops.map(x =>
+          `<button data-peso="${p.id}:${x.k}" aria-pressed="${x.k === o.k}">${x.nom}</button>`).join('')}</div>`
+      : '';
 
-    return `<article class="tarjeta${cant > 0 ? ' puesto' : ''}${agotado(p) ? ' sin-stock' : ''}">
+    return `<article class="tarjeta${enPedido ? ' puesto' : ''}${agotado(p) ? ' sin-stock' : ''}">
       <div class="lamina${p.foto ? ' con-foto' : ''}">
         <div class="marcas">${tags.join('')}</div>
         ${p.foto ? foto(p, i < 8) : dibujo(p)}
@@ -881,13 +915,14 @@ function pintarCatalogo(){
         <h3 class="nombre">${p.nom}</h3>
         ${p.det ? `<p class="detalle">${p.det}</p>` : ''}
         <div class="ticket">
-          ${p.antes ? `<span class="ticket-antes">${plata(p.antes)}</span>` : ''}
+          ${p.antes && o.k === 'u' ? `<span class="ticket-antes">${plata(p.antes)}</span>` : ''}
           <div class="ticket-fila">
-            <span class="ticket-peso">${p.peso || ''}</span>
+            <span class="ticket-peso">${o.nom}</span>
             <span class="ticket-guia"></span>
-            <span class="ticket-precio${p.precio ? '' : ' consultar'}">${precioTxt(p)}</span>
+            <span class="ticket-precio${o.precio ? '' : ' consultar'}">${o.precio ? plata(o.precio) : 'Consultar'}</span>
           </div>
         </div>
+        ${selector}
         ${accion}
       </div>
     </article>`;
@@ -915,20 +950,19 @@ function pintarRemito(){
 
   el('remitoPie').hidden = false;
 
-  const renglones = items.map(([id, cant]) => {
-    const p = PRODUCTOS.find(x => x.id === id);
+  const filas = renglones().map(({cl, cant, p, o}) => {
     return `<div class="renglon">
       <div class="renglon-lam${p.foto ? ' con-foto' : ''}">${p.foto ? foto(p, true) : dibujo(p)}</div>
       <div>
         <p class="renglon-nom">${p.nom}</p>
-        <p class="renglon-uni">${p.peso ? p.peso + ' · ' : ''}${p.precio ? plata(p.precio) + ' c/u' : 'Precio a consultar'}</p>
+        <p class="renglon-uni">${o.nom ? o.nom + ' · ' : ''}${o.precio ? plata(o.precio) + ' c/u' : 'Precio a consultar'}</p>
       </div>
       <div class="renglon-der">
-        <span class="renglon-tot">${p.precio ? plata(p.precio * cant) : 'Consultar'}</span>
+        <span class="renglon-tot">${o.precio ? plata(o.precio * cant) : 'Consultar'}</span>
         <div class="paso-min">
-          <button data-menos="${id}" aria-label="Quitar uno de ${p.nom}">−</button>
+          <button data-menos="${cl}" aria-label="Quitar uno de ${p.nom}">−</button>
           <span class="cant">${cant}</span>
-          <button data-mas="${id}" aria-label="Agregar otro de ${p.nom}">+</button>
+          <button data-mas="${cl}" aria-label="Agregar otro de ${p.nom}">+</button>
         </div>
       </div>
     </div>`;
@@ -952,7 +986,7 @@ function pintarRemito(){
     ${notaFrio()}
   </div>`;
 
-  cuerpo.innerHTML = renglones + opciones;
+  cuerpo.innerHTML = filas + opciones;
 
   const envio = costoEnvio();
   el('sumSubtotal').textContent = plata(sub);
@@ -973,10 +1007,7 @@ function linkWhatsApp(){
   const sub = subtotal();
   const envio = costoEnvio();
 
-  const lineas = [...carrito.entries()].map(([id, cant]) => {
-    const p = PRODUCTOS.find(x => x.id === id);
-    return `• ${cant} x ${p.nom}${p.peso ? ` (${p.peso})` : ''} — ${p.precio ? plata(p.precio * cant) : 'precio a consultar'}`;
-  });
+  const lineas = renglones().map(lineaPedido);
 
   const texto = [
     `¡Hola ${TIENDA}! Quiero hacer este pedido:`,
@@ -1223,10 +1254,9 @@ function pintarResumenCompra(){
   }
 
   const envio = costoEnvio();
-  const items = [...carrito.entries()].map(([id, cant]) => {
-    const p = PRODUCTOS.find(x => x.id === id);
-    return `<p class="resumen-item"><span>${cant} x ${p.nom}</span><b>${p.precio ? plata(p.precio * cant) : 'Consultar'}</b></p>`;
-  }).join('');
+  const items = renglones().map(({cant, p, o}) =>
+    `<p class="resumen-item"><span>${cant} x ${p.nom}${o.k !== 'u' ? ` (${o.nom})` : ''}</span><b>${o.precio ? plata(o.precio * cant) : 'Consultar'}</b></p>`
+  ).join('');
 
   cont.innerHTML = `<h3>Tu pedido</h3>
     ${items}
@@ -1277,18 +1307,12 @@ function confirmarCompra(){
     direccion: dir,
     tel: compra.tel.trim(),
     consultar: hayConsultar(),
-    lineas: [...carrito.entries()].map(([id, cant]) => {
-      const p = PRODUCTOS.find(x => x.id === id);
-      return `• ${cant} x ${p.nom}${p.peso ? ` (${p.peso})` : ''} — ${p.precio ? plata(p.precio * cant) : 'precio a consultar'}`;
-    }),
+    lineas: renglones().map(lineaPedido),
     nombre: compra.nombre.trim(),
     pago: compra.pago,
     pagoTxt,
     entregaTxt: entrega === 'retiro' ? 'Retiro en ' + DIRECCION : `Envío a ${compra.calle.trim()}, ${compra.localidad.trim()}`,
-    items: [...carrito.entries()].map(([id, cant]) => {
-      const p = PRODUCTOS.find(x => x.id === id);
-      return {nom:p.nom, cant, total:precioDe(p) * cant};
-    })
+    items: renglones().map(({cant, p, o}) => ({nom: p.nom + (o.k !== 'u' ? ` (${o.nom})` : ''), cant, total:(o.precio || 0) * cant}))
   };
 
   const link = linkPedido();
@@ -1340,11 +1364,11 @@ async function copiarAlias(boton){
 /* ============================================================
    Acciones
    ============================================================ */
-function sumar(id, delta){
-  const prod = PRODUCTOS.find(p => p.id === id);
-  if (!prod) return;
-  const cant = Math.min((carrito.get(id) || 0) + delta, prod.stock == null ? Infinity : prod.stock);
-  if (cant <= 0) carrito.delete(id); else carrito.set(id, cant);
+function sumar(cl, delta){
+  const r = renglon(cl);
+  if (!r) return;
+  const cant = Math.min((carrito.get(cl) || 0) + delta, r.p.stock == null ? Infinity : r.p.stock);
+  if (cant <= 0) carrito.delete(cl); else carrito.set(cl, cant);
   refrescar();
 }
 
@@ -1359,10 +1383,18 @@ function abrirRemito(abrir){
 
 document.addEventListener('click', e => {
   const mas = e.target.closest('[data-mas]');
-  if (mas) return sumar(Number(mas.dataset.mas), 1);
+  if (mas) return sumar(mas.dataset.mas, 1);
 
   const menos = e.target.closest('[data-menos]');
-  if (menos) return sumar(Number(menos.dataset.menos), -1);
+  if (menos) return sumar(menos.dataset.menos, -1);
+
+  const peso = e.target.closest('[data-peso]');
+  if (peso){
+    const [id, k] = peso.dataset.peso.split(':');
+    elegida.set(Number(id), k);
+    pintarCatalogo();
+    return;
+  }
 
   const chip = e.target.closest('[data-rubro]');
   if (chip){
@@ -1477,9 +1509,10 @@ function aplicarDatos(d){
   TONO = Object.fromEntries(d.rubros.map(r => [r.id, r.tono]));
   PRODUCTOS = d.productos.map(p => ({
     id:p.id, nom:p.nombre, det:p.detalle || '', peso:p.peso || '', precio:p.precio, antes:p.precio_antes,
-    forma:p.forma || 'bolsa', cats:p.rubros && p.rubros.length ? p.rubros : ['almacen'], foto:p.foto_url, stock:p.stock
+    forma:p.forma || 'bolsa', cats:p.rubros && p.rubros.length ? p.rubros : ['almacen'], foto:p.foto_url, stock:p.stock,
+    kilo:p.precio_kilo, medio:p.precio_medio
   }));
-  [...carrito.keys()].forEach(id => { if (!PRODUCTOS.some(p => p.id === id)) carrito.delete(id); });
+  [...carrito.keys()].forEach(cl => { if (!renglon(cl)) carrito.delete(cl); });
 }
 
 function pintarDatosLocal(){
