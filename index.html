@@ -793,8 +793,11 @@ const elegida = new Map();          // id -> opción elegida en la tarjeta ('kg'
 
 /* cada producto se vende en una o más opciones: 1 kg y ½ kg, o la presentación única */
 function opcionesDe(p){
-  if (p.kilo || p.medio){
-    return [{k:'kg', nom:'1 kg', precio:p.kilo}, {k:'medio', nom:'½ kg', precio:p.medio}].filter(o => o.precio);
+  if (p.porPeso || p.kilo || p.medio){
+    const ops = [{k:'kg', nom:'1 kg', precio:p.kilo}, {k:'medio', nom:'½ kg', precio:p.medio}];
+    // si solo cargaron uno de los dos precios, se ofrece solo ese; si no hay ninguno, los dos con "Consultar"
+    const conPrecio = ops.filter(o => o.precio);
+    return conPrecio.length ? conPrecio : ops;
   }
   return [{k:'u', nom:p.peso || '', precio:p.precio}];
 }
@@ -1510,7 +1513,7 @@ function aplicarDatos(d){
   PRODUCTOS = d.productos.map(p => ({
     id:p.id, nom:p.nombre, det:p.detalle || '', peso:p.peso || '', precio:p.precio, antes:p.precio_antes,
     forma:p.forma || 'bolsa', cats:p.rubros && p.rubros.length ? p.rubros : ['almacen'], foto:p.foto_url, stock:p.stock,
-    kilo:p.precio_kilo, medio:p.precio_medio
+    kilo:p.precio_kilo, medio:p.precio_medio, porPeso:!!p.por_peso
   }));
   [...carrito.keys()].forEach(cl => { if (!renglon(cl)) carrito.delete(cl); });
 }

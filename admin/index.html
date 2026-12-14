@@ -258,7 +258,8 @@ main{max-width:900px;margin:0 auto;padding:14px 14px 110px}
         <div class="campo"><label for="pKilo">Precio 1 kg ($)</label><input id="pKilo" inputmode="numeric" placeholder="—"></div>
         <div class="campo"><label for="pMedio">Precio ½ kg ($)</label><input id="pMedio" inputmode="numeric" placeholder="—"></div>
       </div>
-      <small style="font-size:12px;color:var(--tinta-45)">Si cargás alguno, en la tienda el cliente elige 1 kg o ½ kg y se usan estos precios en lugar del de arriba. Dejá los dos vacíos para vender por unidad.</small>
+      <label class="interruptor" style="margin-bottom:8px"><span>Se vende por peso (1 kg / ½ kg)</span><input type="checkbox" id="pPorPeso"></label>
+      <small style="font-size:12px;color:var(--tinta-45)">Con esto tildado, en la tienda el cliente elige 1 kg o ½ kg y se usan estos precios en lugar del de arriba. Si falta un precio, figura "Consultar".</small>
     </div>
     <div class="campo"><span class="eti">Categorías</span><div class="checks" id="pRubros"></div></div>
     <label class="interruptor"><span>Mostrar en la tienda</span><input type="checkbox" id="pActivo"></label>
@@ -509,11 +510,12 @@ function verFoto(url){
 function abrirHoja(id){
   editando = id ? productos.find(p => p.id === id) : null;
   fotoNueva = null; fotoQuitada = false;
-  const p = editando || { nombre:'', detalle:'', peso:'', precio:null, precio_antes:null, precio_kilo:null, precio_medio:null, stock:null, activo:true, rubros: filtro && rubros.some(r => r.id === filtro) ? [filtro] : [], foto_url:null };
+  const p = editando || { nombre:'', detalle:'', peso:'', precio:null, precio_antes:null, precio_kilo:null, precio_medio:null, por_peso:false, stock:null, activo:true, rubros: filtro && rubros.some(r => r.id === filtro) ? [filtro] : [], foto_url:null };
   el('hojaTitulo').textContent = editando ? 'Editar producto' : 'Nuevo producto';
   el('pNombre').value = p.nombre; el('pDetalle').value = p.detalle || ''; el('pPeso').value = p.peso || '';
   el('pPrecio').value = p.precio ?? ''; el('pAntes').value = p.precio_antes ?? ''; el('pStock').value = p.stock ?? '';
   el('pKilo').value = p.precio_kilo ?? ''; el('pMedio').value = p.precio_medio ?? '';
+  el('pPorPeso').checked = !!(p.por_peso || p.precio_kilo || p.precio_medio);
   el('pActivo').checked = p.activo;
   pintarChecks(p.rubros || []);
   verFoto(p.foto_url);
@@ -576,11 +578,13 @@ el('hoja').onsubmit = async e => {
       precio_antes: numero(el('pAntes').value),
       precio_kilo: numero(el('pKilo').value),
       precio_medio: numero(el('pMedio').value),
+      por_peso: el('pPorPeso').checked,
       stock: numero(el('pStock').value),
       activo: el('pActivo').checked,
       rubros: [...el('pRubros').querySelectorAll('input:checked')].map(i => i.value)
     };
     if (!datos.nombre) throw new Error('Falta el nombre');
+    if (!datos.por_peso){ datos.precio_kilo = null; datos.precio_medio = null; }
     if (datos.precio_antes && datos.precio && datos.precio_antes <= datos.precio) datos.precio_antes = null;
 
     if (fotoNueva){
