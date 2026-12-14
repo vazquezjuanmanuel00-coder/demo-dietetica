@@ -199,6 +199,11 @@ a{color:inherit}
 .agregar[disabled]{background:var(--tinta-15);color:var(--tinta-45);cursor:not-allowed}
 .ticket-precio.consultar{font-size:15px;letter-spacing:.03em;text-transform:uppercase;color:var(--tinta-70)}
 .cargando{text-align:center;padding:44px 12px;color:var(--tinta-45);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.wa-flota{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:34;width:58px;height:58px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px -6px rgba(0,0,0,.45);transition:transform .2s ease,bottom .24s cubic-bezier(.4,0,.2,1)}
+.wa-flota:hover{transform:scale(1.07)}
+.wa-flota svg{width:32px;height:32px}
+.wa-flota.subida{bottom:calc(84px + env(safe-area-inset-bottom))}
+.wa-flota[hidden]{display:none}
 .sin-datos{text-align:center;padding:44px 12px;color:var(--tinta-70)}
 .sin-datos b{display:block;font-family:var(--display);font-size:22px;margin-bottom:5px;color:var(--tinta)}
 
@@ -576,6 +581,10 @@ a{color:inherit}
     <p class="pie-legal">Demo comercial · Los productos y precios son de muestra</p>
   </div>
 </footer>
+
+<a class="wa-flota" id="waFlota" href="#" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp" title="Escribinos por WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.94.53 3.75 1.44 5.31L2 22l4.98-1.6a9.8 9.8 0 005.06 1.4h.01c5.43 0 9.84-4.4 9.84-9.84S17.47 2 12.04 2zm5.75 13.9c-.24.68-1.42 1.31-1.95 1.36-.5.05-.96.23-3.24-.68-2.73-1.08-4.46-3.87-4.6-4.05-.13-.18-1.1-1.46-1.1-2.79 0-1.33.7-1.98.94-2.25.25-.27.54-.34.72-.34.18 0 .36 0 .52.01.17.01.39-.06.61.47.23.55.78 1.9.85 2.04.07.14.11.3.02.48-.09.18-.14.29-.27.45-.14.16-.29.36-.41.48-.14.13-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.04.93 1.92 1.21 2.19 1.35.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.64-.17 1.32z"/></svg>
+</a>
 
 <div class="velo" id="velo"></div>
 
@@ -1002,7 +1011,10 @@ function pintarTotales(){
 
   el('movilItems').textContent = u === 1 ? '1 producto' : u + ' productos';
   el('movilTotal').textContent = plata(subtotal());
-  el('movil').classList.toggle('visible', u > 0 && !el('remito').classList.contains('visible') && el('compra').hidden);
+  const barraMovil = u > 0 && !el('remito').classList.contains('visible') && el('compra').hidden;
+  el('movil').classList.toggle('visible', barraMovil);
+  el('waFlota').classList.toggle('subida', barraMovil && innerWidth < 860);
+  el('waFlota').hidden = !el('compra').hidden || el('remito').classList.contains('visible');
 }
 
 function refrescar(){ pintarCatalogo(); pintarRemito(); pintarTotales(); }
@@ -1485,6 +1497,7 @@ function pintarDatosLocal(){
   };
   document.querySelectorAll('[data-cfg]').forEach(n => { n.textContent = txt[n.dataset.cfg] || ''; });
   el('aliasPie').dataset.copiar = ALIAS;
+  el('waFlota').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`¡Hola ${TIENDA}! Quería hacer una consulta.`)}`;
   el('aliasPie').closest('.alias').hidden = !ALIAS;
   document.title = `${TIENDA} — Dietética y almacén natural`;
 }
